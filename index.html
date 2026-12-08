@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rumo às Treze Colônias 3D</title>
+<script>var TW=["https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js","https://unpkg.com/three@0.128.0/build/three.min.js"];function twf(k){if(k<TW.length)document.write('<script src="'+TW[k]+'" onerror="twf('+(k+1)+')"><\/script>')}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="twf(0)"></script>
+<style>
+:root{--bg:#eaf6ff;--fg:#0c2340;--card:#ffffff;--acc:#1d6fd8;--ok:#1f9d55;--bad:#d64040;--line:#a9cdea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1c2e;--fg:#e8f3ff;--card:#14293f;--acc:#62a8ff;--ok:#3dcc7b;--bad:#ff7b7b;--line:#2e4f70}}
+:root[data-theme="dark"]{--bg:#0b1c2e;--fg:#e8f3ff;--card:#14293f;--acc:#62a8ff;--ok:#3dcc7b;--bad:#ff7b7b;--line:#2e4f70}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:460px;height:100%;margin:0 auto;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px}
+h1{font-size:19px;margin:0;line-height:1.2}
+#top{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+#view{flex:0 0 42%;min-height:190px;position:relative;background:#a8dcff;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#view p{color:#0c2340;padding:16px;margin:0}
+#nm{margin:0 12px 8px;background:var(--acc);color:#fff;border-radius:999px;padding:7px 14px;text-align:center;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#m{flex:1;min-height:0;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.chip{display:inline-block;background:var(--acc);color:#fff;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
+.emo{font-size:56px;text-align:center;margin:6px 0 2px;line-height:1.1}
+h2{font-size:21px;margin:4px 0 8px;line-height:1.2}
+p{margin:0 0 12px}
+.q{font-weight:800;font-size:19px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sm{font:inherit;font-size:15px;padding:7px 12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.op{display:block;width:100%;text-align:left;font:inherit;font-size:18px;min-height:52px;padding:12px 16px;margin:0 0 10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.op.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.op.no{background:var(--bad);border-color:var(--bad);color:#fff;animation:sh .4s}
+.op.dim{opacity:.35}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#f{min-height:26px;font-weight:600;margin:4px 0 8px}
+#f.ok{color:var(--ok)}
+#f.bad{color:var(--bad)}
+.pri{font:inherit;font-weight:800;font-size:18px;width:100%;padding:14px;border:0;border-radius:14px;background:var(--acc);color:#fff;cursor:pointer}
+.learn{padding-left:20px;margin:0 0 14px}
+.learn li{margin-bottom:8px}
+#menu{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#menu .card{width:100%;max-width:380px;text-align:center}
+#menu .pri{margin-top:10px}
+.who{font-size:15px;background:var(--bg);border-radius:12px;padding:8px 10px}
+body.big .op,body.big p{font-size:21px}
+#rot{display:none;position:fixed;inset:0;z-index:9;background:var(--bg);color:var(--fg);align-items:center;justify-content:center;text-align:center;font-size:22px;padding:24px}
+
+</style>
+<style id="era">
+:root{--bg:#e6d3a0;--fg:#3b2412;--card:#f4e7c5;--acc:#7a2e1c;--ok:#3f6b2a;--bad:#9b2226;--line:#8a6a3a;--gold:#b8860b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a1d10;--fg:#f1e2b8;--card:#3a2a17;--acc:#a8452c;--ok:#6fae4e;--bad:#e07a6b;--line:#7a5a2c}}
+body{font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;background:radial-gradient(ellipse at center,rgba(255,250,230,.35),transparent 70%),var(--bg)}
+h1,h2{font-family:inherit;color:#5a2e12;letter-spacing:.5px}
+h1{font-size:21px}
+#view{border:4px double #5a2e12;border-radius:7px;background:linear-gradient(#9bc9df,#e7d5aa);margin:0 12px;box-shadow:inset 0 0 24px rgba(255,255,255,.22)}
+#view p{color:#3b2412;font-family:inherit}
+#nm{background:#5a2e12;color:#f6e7bf;border:2px solid #3b1b0d;border-radius:4px;letter-spacing:1px;font-family:inherit}
+.card{background:var(--card);border:3px double var(--line);border-radius:6px;box-shadow:inset 0 0 30px rgba(120,80,30,.25),0 6px 18px rgba(0,0,0,.25)}
+.chip{background:var(--acc);border-radius:4px;letter-spacing:.5px}
+.who{background:#f1e2b8;border:1px dashed var(--line);font-style:italic;border-radius:6px}
+.sm{font-family:inherit;border:2px solid var(--line);border-radius:6px;color:var(--fg);background:#f8ecc8}
+.op{font-family:inherit;border:2px solid var(--line);border-radius:6px;background:linear-gradient(#f8ecc8,#ead9b0);color:var(--fg)}
+.op.ok{background:linear-gradient(#6a9a40,#3f6b2a);border-color:#2f4f1e;color:#fff}
+.op.no{background:linear-gradient(#b8443a,#7e1d1d);border-color:#5e1212;color:#fff}
+.pri{font-family:inherit;border:2px solid #3b1b0d;border-radius:6px;background:linear-gradient(#9a4a2c,#5e2415);color:#f8ecc8;text-shadow:0 1px 0 #000;letter-spacing:.5px}
+#f.ok{color:#3f6b2a}
+#f.bad{color:#9b2226}
+#menu{background:radial-gradient(ellipse at center,#f4e7c5 0%,#e0c894 65%,#c9a86a 100%)}
+#mm h2::after,#cfg h2::after{content:"✦ ✦ ✦";display:block;color:var(--gold);font-size:14px;margin-top:4px}
+#rot{background:#e6d3a0}
+#nick{font:inherit;font-size:18px;width:100%;padding:12px;border-radius:6px;border:2px solid #8a6a3a;background:#fff8e6;color:#3b2412;text-align:center;margin:4px 0 8px}
+#rl{text-align:left;margin:8px 0 12px;font-size:17px}
+#rl div{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px dashed #8a6a3a}
+.mis{background:#f1e2b8;border:2px dashed #8a6a3a;border-radius:8px;padding:10px;margin:8px 0}
+.mis b{color:#5a2e12}
+#jy{position:absolute;left:10px;bottom:10px;width:112px;height:112px;border-radius:50%;background:rgba(60,30,12,.28);border:2px solid rgba(90,46,18,.65);touch-action:none;z-index:2}
+#jk{position:absolute;left:calc(50% - 25px);top:calc(50% - 25px);width:50px;height:50px;border-radius:50%;background:rgba(246,231,191,.9);border:2px solid #5a2e12;pointer-events:none}
+#hud{position:absolute;left:10px;top:8px;font-size:18px;z-index:2;color:#fff;text-shadow:0 1px 2px #000;background:rgba(40,20,8,.35);border-radius:10px;padding:2px 8px}
+#fire{position:absolute;right:14px;bottom:14px;width:60px;height:60px;border-radius:50%;border:2px solid #5a2e12;background:rgba(246,231,191,.92);font-size:26px;z-index:2;touch-action:none;padding:0}
+#xh{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;pointer-events:none;z-index:2;display:none;box-shadow:0 0 0 1px rgba(0,0,0,.7),0 0 4px #000}
+#xh i,#xh b{display:none}
+#xh.hot{background:#ff3b3b}
+#jmp{position:absolute;right:84px;bottom:20px;width:50px;height:50px;border-radius:50%;border:2px solid #5a2e12;background:rgba(246,231,191,.92);font-size:22px;z-index:2;touch-action:none;padding:0}
+mark{background:#ffe27a;color:#3b2412;border-radius:3px;padding:0 3px;font-weight:700}
+.story{background:#f8ecc8;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;color:#3b2412}
+.story p{margin:6px 0 0}
+details{margin:6px 0 10px}
+summary{font-weight:800;cursor:pointer;margin:6px 0}
+.tip{font-size:15px;background:#fff3c4;color:#3b2412;border-radius:6px;padding:6px 10px;margin:6px 0}
+.mis ul{margin:6px 0 0;padding-left:20px;font-size:16px}
+.mis li{margin-bottom:6px}
+#clk{position:absolute;left:10px;top:38px;font-size:15px;z-index:2;color:#fff;text-shadow:0 1px 2px #000;background:rgba(40,20,8,.35);border-radius:10px;padding:1px 8px}
+#tk{font-size:15px}
+#cmb{position:relative;width:42px;height:42px;border-radius:50%;border:2px solid #5a2e12;background:rgba(246,231,191,.92);font-size:20px;z-index:2;touch-action:none;padding:0}
+:root:root,:root:root[data-theme="dark"]{--bg:#e6d3a0;--fg:#3b2412;--card:#f4e7c5;--acc:#7a2e1c;--ok:#3f6b2a;--bad:#9b2226;--line:#8a6a3a;--gold:#b8860b}
+</style>
+<style id="fs">
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{position:fixed!important;inset:0;max-width:none!important;display:block!important;margin:0!important;height:auto!important}
+#view{position:absolute!important;inset:0;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;flex:none!important;height:auto!important;min-height:0!important;background:#000!important}
+#view canvas{touch-action:none}
+header{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;padding:3px 12px;background:rgba(40,20,8,.6);border-radius:12px;color:#fff;display:block}
+header h1{display:none}
+#top{color:#fff;gap:12px;font-size:16px}
+#top .sm{background:rgba(246,231,191,.92);padding:0 8px;font-size:14px}
+#nm{position:fixed;top:calc(max(6px,env(safe-area-inset-top)) + 36px);left:50%;transform:translateX(-50%);z-index:4;margin:0!important;padding:2px 14px!important;font-size:14px!important;max-width:60vw;border-radius:10px!important;opacity:.92;pointer-events:none}
+#m{position:fixed!important;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:10px;background:rgba(15,8,2,.5);overflow:auto!important;flex:none!important;touch-action:pan-y}
+#m .card{width:100%;max-width:760px;max-height:94vh;overflow:auto}
+#gm{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;padding:10px;background:rgba(15,8,2,.65);touch-action:pan-y}
+#gm .card{width:100%;max-width:840px;max-height:94vh;display:flex;flex-direction:column}
+#tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;flex:none}
+#tabs button{font:inherit;font-size:15px;white-space:nowrap;padding:6px 12px;border-radius:6px;border:2px solid var(--line);background:#f8ecc8;color:var(--fg);cursor:pointer}
+#tabs button.on{background:var(--acc);color:#fff}
+#tb{overflow:auto;flex:1;min-height:0;padding-right:4px;font-size:16px;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#tb h3{margin:4px 0 8px}
+#tb ul{margin:6px 0 10px;padding-left:20px}
+#tb li{margin-bottom:5px}
+.ml{padding:3px 6px;border-radius:6px}.ml.cur{background:#f1e2b8;font-weight:700}
+.rkl div,#rl div{display:flex;justify-content:space-between;gap:10px;padding:6px 4px;border-bottom:1px dashed #8a6a3a}
+kbd{background:#fff8e6;border:1px solid #8a6a3a;border-radius:4px;padding:0 6px;font-size:.9em}
+#menu{touch-action:pan-y}
+#rot{display:none}
+@media (orientation:portrait) and (max-width:900px){#rot{display:flex!important}}
+#hud{left:max(14px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top))}
+#clk{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 34px)}
+#ms{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 66px);max-width:42vw;font-size:14px;z-index:2;color:#fff;text-shadow:0 1px 2px #000;background:rgba(40,20,8,.5);border-radius:10px;padding:3px 10px;cursor:pointer;display:none}
+#tr{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;gap:8px;z-index:3}
+#tr button{width:44px;height:44px;border-radius:50%;border:2px solid #5a2e12;background:rgba(246,231,191,.92);color:#3b2412;font-size:20px;padding:0;touch-action:none}
+#jy{left:max(28px,env(safe-area-inset-left));bottom:28px;width:124px;height:124px}
+#jk{left:37px;top:37px}
+#fire{right:max(28px,env(safe-area-inset-right));bottom:28px;width:80px;height:80px;font-size:32px}
+#jmp{right:calc(max(28px,env(safe-area-inset-right)) + 96px);bottom:46px;width:58px;height:58px;font-size:22px}
+#rel{position:absolute;right:calc(max(28px,env(safe-area-inset-right)) + 12px);bottom:120px;width:58px;height:58px;border-radius:50%;border:2px solid #5a2e12;background:rgba(246,231,191,.92);color:#3b2412;font-size:24px;z-index:2;padding:0;touch-action:none}
+#ammo{position:absolute;right:calc(max(28px,env(safe-area-inset-right)) + 80px);bottom:132px;font-size:20px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000;z-index:2;background:rgba(40,20,8,.5);border-radius:10px;padding:2px 10px;pointer-events:none}
+#ammo.low{color:#ff8a7a}
+#toast{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);background:rgba(20,10,4,.8);color:#fff;border-radius:12px;padding:8px 16px;font-size:16px;z-index:5;max-width:80vw;text-align:center;display:none;pointer-events:none}
+#m .card .stick,#gm .card .stick,.card .stick{position:sticky;bottom:0;z-index:3;box-shadow:0 -6px 12px rgba(40,20,8,.35)}
+#vg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(0,0,0,.38) 100%);z-index:1}
+@media (pointer:fine){#jy,#fire,#jmp,#rel{display:none}#ammo{right:24px;bottom:24px}}
+
+/* Cinemática de viagem: somente a cena 3D fica visível */
+body.cinematic header,body.cinematic #nm,body.cinematic #m,body.cinematic #gm,body.cinematic #tr,body.cinematic #jy,body.cinematic #jk,body.cinematic #fire,body.cinematic #jmp,body.cinematic #hud,body.cinematic #clk,body.cinematic #ms,body.cinematic #xh,body.cinematic #rot,body.cinematic #FPSEL{display:none!important}
+body.cinematic #view{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:1!important}
+body.cinematic #view>:not(canvas){display:none!important}
+#errorScreen{position:fixed;inset:0;z-index:30;background:rgba(8,5,3,.94);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+#errorScreen strong{font-family:system-ui,sans-serif;color:#ff2424;font-size:clamp(30px,6vw,64px);font-weight:1000;line-height:1.12;text-transform:uppercase;text-shadow:0 0 22px rgba(255,0,0,.35)}
+</style>
+</head>
+<body>
+<div id="rot">📱↻ Gire o aparelho para a horizontal para jogar</div>
+<div id="menu"><div class="card" id="mm"><div class="emo">⛵</div><h2>Rumo às Treze Colônias</h2><p>Uma viagem de navio pela história da colonização inglesa na América.</p><input id="nick" maxlength="14" placeholder="Crie seu nick" autocomplete="off"><button class="pri" id="play">▶ Iniciar jogo</button><button class="pri" id="rankb">🏆 Ranking</button><button class="pri" id="opt" style="background:transparent;color:var(--fg);border:2px solid var(--line)">⚙️ Configurações</button></div><div class="card" id="cfg" hidden><h2>Configurações</h2><p><label><input type="checkbox" id="mus"> Música de fundo</label></p><p>Volume da música<br><input type="range" id="vol" min="0" max="100" style="width:100%"></p><p><label><input type="checkbox" id="big"> Texto grande</label></p><p>FPS máximo: <b id="fpsv">30</b> (0 = sem limite)<br><input type="range" id="fps" min="0" max="240" step="1" value="30" style="width:100%"></p><button class="pri" id="back">Voltar</button></div><div class="card" id="rk" hidden><h2>🏆 Ranking</h2><p style="font-size:14px">Quem conclui mais missões no menor tempo fica no topo. O cronômetro conta só o tempo das missões.</p><div id="rl"></div><button class="pri" id="rkb">Voltar</button></div></div><div id="app">
+<header><h1>Rumo às Treze Colônias</h1><div id="top"></div></header>
+<div id="nm"></div><div id="view"></div>
+<div id="m"></div>
+</div>
+<div id="gm"><div class="card"><div id="tabs"><button data-t="mis">🎯 Missão</button><button data-t="reg">📜 Regras</button><button data-t="his">📖 História</button><button data-t="ctl">🎮 Controles</button><button data-t="rk">🏆 Ranking</button><button data-t="cf">⚙️ Config</button></div><div id="tb"></div><button class="pri stick" id="gcl" style="margin-top:8px">▶ Continuar jogando</button></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const S=[
+{y:"1497",t:"Caboto parte da Inglaterra",e:"🧭",x:"O navegador Giovanni Caboto, a serviço do rei Henrique VII, chega à costa da América do Norte. A partir daí, a Inglaterra passa a sonhar com terras e riquezas do outro lado do Atlântico.",q:"Para quem Caboto navegou?",o:["Para o rei Henrique VII, da Inglaterra","Para o rei de Portugal","Para um mercador holandês"],a:0,f:"Caboto trabalhava para a coroa inglesa. Foi o primeiro passo da Inglaterra rumo à América."},
+{y:"1607",t:"Jamestown: a primeira colônia",e:"🏠",x:"A Companhia de Londres fundou Jamestown, na Virgínia: a primeira colônia inglesa permanente na América. Os colonos ocuparam terras dos povos nativos, e a vida foi muito dura.",q:"O que mais fez sofrer os primeiros colonos?",o:["Abundância de ouro","Fome e doenças","Excesso de conforto"],a:1,f:"Durante o chamado “Tempo da Fome” (1609–1610), muitos colonos morreram de fome e doenças."},
+{y:"1612",t:"O tabaco enriquece a Virgínia",e:"🌿",x:"John Rolfe cultiva um tipo de tabaco que agrada aos europeus. A planta vira a principal riqueza da Virgínia e atrai mais colonos e mais terras.",q:"Qual produto transformou a economia da Virgínia?",o:["Chá","Tabaco","Borracha"],a:1,f:"O tabaco exigia muita mão de obra. Com o tempo, essa demanda levou ao uso de africanos escravizados nas plantações."},
+{y:"1619",t:"A primeira assembleia da Virgínia",e:"🏛️",x:"Em 1619, em Jamestown, proprietários de terra elegem representantes para uma assembleia que cria leis locais. É a primeira assembleia eleita da América inglesa.",q:"Qual foi a principal novidade dessa assembleia?",o:["Os colonos passaram a eleger representantes para fazer leis","Os holandeses passaram a governar a colônia","A escravidão foi proibida na colônia"],a:0,f:"Foi a primeira assembleia eleita da América inglesa. Anos depois, o direito de ter representantes seria cobrado na crise dos impostos."},
+{y:"1620",t:"O Mayflower chega à América",e:"⛵",x:"Um grupo religioso atravessa o Atlântico no navio Mayflower e funda Plymouth, em Massachusetts. Antes de desembarcar, os passageiros assinam o Pacto do Mayflower, um acordo para criar regras de convivência.",q:"Por que esse grupo deixou a Inglaterra?",o:["Queria praticar a fé com liberdade","Queria fugir do calor","Foi obrigado a virar pirata"],a:0,f:"Eles fugiam da perseguição religiosa na Inglaterra e queriam viver a fé do seu jeito."},
+{y:"1651",t:"Atos de Navegação",e:"📜",x:"O Parlamento inglês cria leis para o comércio: as colônias só podem vender certos produtos para a Inglaterra e comprar mercadorias dela.",q:"Como se chama esse sistema econômico?",o:["Feudalismo","Mercantilismo","Vassalagem"],a:1,f:"No mercantilismo, a metrópole controla o comércio para acumular riquezas. As colônias existiam para dar lucro à Inglaterra."},
+{y:"1655",t:"A conquista da Jamaica",e:"🍬",x:"Os ingleses tomam a ilha da Jamaica dos espanhóis. Lá, grandes plantações de cana-de-açúcar dependem do trabalho forçado de africanos escravizados.",q:"Qual produto as plantações da Jamaica produziam em grande quantidade?",o:["Chá","Açúcar","Borracha"],a:1,f:"O açúcar gerava enormes lucros, e essas plantações dependiam de africanos escravizados trazidos à força."},
+{y:"1664",t:"Nova Amsterdã vira Nova York",e:"🏙️",x:"Uma frota inglesa chega a Nova Amsterdã. Sem combate, os holandeses entregam a cidade, que passa a se chamar Nova York, em homenagem ao duque de York.",q:"De quem era a colônia de Nova Amsterdã antes da chegada inglesa?",o:["Dos portugueses","Dos holandeses","Dos franceses"],a:1,f:"Os holandeses fundaram Nova Amsterdã. Em 1664, a Inglaterra a tomou, e ela virou Nova York."},
+{y:"1732",t:"A última das Treze Colônias",e:"🌳",x:"Em 1732, James Oglethorpe funda a Geórgia, a 13ª e última das Treze Colônias. Ela servia de barreira contra os espanhóis da Flórida e recebia pessoas endividadas da Inglaterra.",q:"Por que a colônia da Geórgia foi criada?",o:["Para servir de barreira contra os espanhóis e acolher pessoas endividadas","Para cultivar chá em grande escala","Para ser capital dos holandeses"],a:0,f:"Foi a última das Treze Colônias. Proteger a fronteira com a Flórida espanhola e receber pessoas endividadas fazia parte do plano."},
+{y:"1763",t:"A vitória contra a França",e:"⚔️",x:"Inglaterra e França disputam terras na América do Norte. Em 1763, a Inglaterra vence a guerra e fica com o Canadá e outros territórios, mas acumula muitas dívidas.",q:"Quem venceu a guerra na América do Norte?",o:["A França","A Inglaterra","A Espanha"],a:1,f:"A vitória trouxe territórios, mas também dívidas enormes. A Inglaterra quis cobrar mais impostos das colônias para pagar a conta."},
+{y:"1765",t:"A Lei do Selo",e:"📄",x:"Para pagar a dívida da guerra, o Parlamento inglês cria a Lei do Selo: jornais, documentos e contratos feitos nas colônias precisavam de um selo pago.",q:"Por que os colonos reclamaram da Lei do Selo?",o:["Porque não tinham representantes no Parlamento inglês","Porque o selo era caro demais para colecionar","Porque a lei proibia o uso de papel"],a:0,f:"O lema era “nada de impostos sem representação”. Os colonos pagavam impostos, mas não elegiam deputados para o Parlamento inglês."},
+{y:"1773",t:"A Festa do Chá de Boston",e:"🍵",x:"Um grupo de colonos sobe em navios ingleses e joga no mar caixas de chá. O protesto mostra a revolta contra os impostos.",q:"Por que os colonos jogaram o chá no mar?",o:["Protestavam contra os impostos do Parlamento","Porque o chá estava estragado","Para fazer uma festa na praia"],a:0,f:"Esse ato ficou conhecido como Festa do Chá de Boston e aumentou a tensão entre as colônias e a Inglaterra."},
+{y:"1607–1765",t:"Desafio: a linha do tempo",e:"⏳",x:"Agora você é o historiador! Toque nos acontecimentos na ordem em que aconteceram, do mais antigo ao mais recente.",q:"Toque do primeiro ao último.",ord:["Fundação de Jamestown (1607)","Chegada do Mayflower (1620)","Atos de Navegação (1651)","Lei do Selo (1765)"],f:"Excelente! As tensões entre colônias e Inglaterra cresceram com o tempo, até a revolta contra os impostos."},
+{y:"1776–1783",t:"Fim da rota: independência",e:"🎉",x:"Em 1776, as Treze Colônias declaram independência. Depois de anos de guerra, em 1783, a Inglaterra reconhece a independência dos Estados Unidos.",q:"Qual documento encerrou a guerra e reconheceu essa independência?",o:["Carta Magna","Tratado de Tordesilhas","Tratado de Paris"],a:2,f:"O Tratado de Paris (1783) encerrou a guerra e reconheceu os Estados Unidos como país independente."}
+];
+const NX=[
+`Em 1497, o navegador Giovanni Caboto partiu a serviço do <mark>rei Henrique VII, da Inglaterra</mark>. O objetivo da viagem era <mark>encontrar uma rota para a Ásia e novas terras</mark>. Em vez da Ásia, ele chegou à costa da América do Norte, e a Inglaterra passou a sonhar com terras e riquezas do outro lado do Atlântico.`,
+`Em 1607, a <mark>Companhia de Londres</mark>, uma empresa privada autorizada pelo rei, fundou Jamestown, na Virgínia: a primeira colônia inglesa permanente na América. Os colonos ocuparam terras dos povos nativos e a vida foi muito dura. No chamado “Tempo da Fome” (1609–1610), muitos morreram de <mark>fome e doenças</mark>.`,
+`Em 1612, John Rolfe passou a cultivar um tipo de <mark>tabaco</mark> que agradava aos europeus. Ele <mark>se tornou o produto de maior lucro da Virgínia</mark> e atraiu mais colonos e mais terras. Como o tabaco exigia muita mão de obra, essa demanda levou, com o tempo, ao uso de africanos escravizados nas plantações.`,
+`Em 1619, em Jamestown, proprietários de terra elegeram representantes para uma assembleia que criava leis locais. A grande novidade: <mark>os colonos passaram a eleger representantes para fazer leis</mark>. Foi a primeira assembleia eleita da América inglesa, e o direito de ter representantes seria cobrado mais tarde, na crise dos impostos.`,
+`Em 1620, um grupo religioso atravessou o Atlântico no navio Mayflower. Eles deixaram a Inglaterra porque <mark>queriam praticar a fé com liberdade</mark>, já que eram perseguidos. Fundaram <mark>Plymouth, em Massachusetts</mark> e, antes de desembarcar, assinaram o Pacto do Mayflower, um acordo para criar regras de convivência.`,
+`A partir de 1651, o Parlamento inglês criou os Atos (ou Leis) de Navegação: as colônias <mark>só podiam vender certos produtos para a Inglaterra e deviam usar navios ingleses ou coloniais</mark>. Esse sistema, em que a metrópole controla o comércio para acumular riquezas, chama-se <mark>mercantilismo</mark>. As colônias existiam para dar lucro à Inglaterra.`,
+`Em 1655, os ingleses tomaram a ilha da Jamaica dos espanhóis. A ilha era valiosa <mark>por causa das plantações de açúcar</mark> (cana-de-açúcar), que geravam enormes lucros. Esse <mark>açúcar</mark> era produzido com o trabalho forçado de africanos escravizados trazidos à força.`,
+`Em 1664, uma frota inglesa chegou a Nova Amsterdã, colônia <mark>dos holandeses</mark>. Sem combate, os holandeses entregaram a cidade, que passou a se chamar Nova York, em homenagem ao <mark>duque de York, irmão do rei inglês</mark>.`,
+`Em 1732, <mark>James Oglethorpe</mark> fundou a Geórgia, a 13ª e última das Treze Colônias. Ela foi criada <mark>para servir de barreira contra os espanhóis da Flórida e acolher pessoas endividadas</mark> da Inglaterra.`,
+`Inglaterra e França disputavam terras na América do Norte. Em 1763, <mark>a Inglaterra venceu a guerra</mark> e ficou com <mark>o Canadá (Nova França)</mark> e outros territórios. Mas a vitória deixou muitas dívidas, e a Inglaterra quis cobrar mais impostos dos colonos para pagar a conta.`,
+`Para pagar a dívida da guerra, o Parlamento inglês criou, em 1765, a Lei do Selo: jornais, documentos e contratos feitos nas colônias precisavam de um selo pago. Os colonos reclamaram <mark>porque não tinham representantes no Parlamento inglês</mark>. O argumento deles: <mark>não deviam pagar impostos sem representação no Parlamento</mark>, o famoso “nada de impostos sem representação”.`,
+`Em 1773, em Boston, um grupo de colonos subiu em navios ingleses e jogou caixas de chá no mar. Foi um <mark>protesto contra os impostos do Parlamento</mark> (o imposto sobre o chá). O episódio ficou conhecido como Festa do Chá de Boston e aumentou a tensão entre as colônias e a Inglaterra.`,
+`Hora de revisar a linha do tempo, do mais antigo ao mais recente: <mark>1497</mark> Caboto chega à América do Norte · <mark>1607</mark> Fundação de Jamestown · <mark>1620</mark> Chegada do Mayflower · <mark>1651</mark> Atos de Navegação · <mark>1664</mark> Nova York é tomada · <mark>1765</mark> Lei do Selo · <mark>1773</mark> Festa do Chá.`,
+`Em 1776, as Treze Colônias declararam independência. Depois de anos de guerra, em <mark>1783</mark> a Inglaterra reconheceu a independência dos Estados Unidos pelo <mark>Tratado de Paris</mark>, que encerrou a guerra.`
+];S.forEach((d,k)=>{d.x=NX[k]});
+const RT=['Mova-se com o joystick (WASD no PC) e atire com o 🔫 (botão direito do mouse). A mira (•) fica vermelha quando há um guarda na linha de tiro.','Guardas correm atrás de você se você chegar perto da orb que eles protegem. Atire de longe!','Use o botão ⬆️ (Espaço no PC) para pular: dá para passar por cima dos tiros e dos golpes dos guardas.','Arraste na cena para girar a câmera. O botão 🎥 alterna 3ª pessoa, 1ª pessoa e visão aérea.','O botão 💡 Dica remove uma alternativa errada, mas custa uma estrela.','O botão 🔊 Ouvir lê a história e a pergunta em voz alta.','Leia a história com calma: os trechos amarelos mostram a resposta da pergunta.','Olhe a mira: quando ela fica vermelha, o tiro acerta o guarda.','Pule no momento certo para desviar do tiro e fuja se o guarda se aproximar.','Mantenha distância: guardas só atacam de perto se te alcançarem.','Cada orb tem um guarda: derrote todos antes de pegar as orbs.','Se errar, o navio volta para revisar. Aproveite para reler a história.','Nesta fase você monta uma linha do tempo: as datas estão na história.','Última parada! Use tudo o que aprendeu.'];
+const rules=k=>{const n=MS[k][1],o=!!S[k].ord;return '<li><b>Objetivo:</b> '+MS[k][0]+' ('+n+' orbs ✨).</li><li><b>Guardas:</b> cada orb é protegida por um guarda. Derrote-o com o 🔫 (3 tiros certeiros; no PC, botão direito do mouse) antes de pegar a orb. Sua arma tem 6 balas: recarregue com 🔄 (tecla R).</li><li><b>Perigo:</b> se você chegar perto da orb ou atirar no guarda, ele corre atrás de você! Você tem 3 vidas ❤️ (cada golpe de guarda tira meio coração); se perder todas, volta ao ponto de partida da ilha.</li><li><b>Pergunta:</b> '+(o?'ao pegar todas as orbs, toque nos fatos do mais antigo ao mais recente. As datas estão na história acima.':'ao pegar todas as orbs, responda ao quiz. A resposta está na história acima, nos trechos destacados em amarelo.')+' Acertar de primeira vale ⭐⭐⭐; erros ou dica valem menos (mínimo ⭐).</li><li><b>Se errar:</b> '+(o||k===0?'tente outra opção, sem punição além das estrelas.':'o navio volta para a ilha anterior para você revisar. Não existe game over!')+'</li><li>🆕 '+RT[k]+'</li>'};
+const LEARN=["<b>Mercantilismo:</b> a Inglaterra controlava o comércio das colônias para lucrar com elas.","<b>Expansão:</b> os colonos ocuparam terras dos povos indígenas, o que gerou muitos conflitos.","<b>Tabaco e escravidão:</b> a produção de tabaco aumentou a demanda por mão de obra, levando ao uso de africanos escravizados.","<b>Impostos sem representação:</b> a Lei do Selo e a Festa do Chá mostram a revolta contra os impostos do Parlamento.","<b>Independência:</b> em 1783, o Tratado de Paris reconheceu os Estados Unidos como país independente."];
+const N=S.length,m=document.getElementById('m'),tp=document.getElementById('top'),V=document.getElementById('view');
+const GAP=100,IS=1.5;
+const C=[
+{n:"Inglaterra (futura Grã-Bretanha)",g:0x6aa84f,cs:1,h:9,t:8,p:4,s:0x8b5a2b,hat:0x6b4423},
+{n:"Jamestown",g:0x5b8f3a,h:9,t:6,w:1,p:4,s:0x6b4f2a,hat:0x6b4423},
+{n:"Virgínia",g:0x7fb34a,cr:1,h:6,t:5,p:3,s:0x8b6b2b,hat:0x6b4423},
+{n:"Virgínia (assembleia)",g:0x7fb34a,h:6,t:3,f:1,p:4},
+{n:"Plymouth",g:0x5b8f3a,h:10,t:6,p:5,s:0x1a1a1a,hat:0x111111},
+{n:"Charleston",g:0x7a8f4a,h:7,k:3,p:4,s:0x6b4f2a,hat:0x6b4423},
+{n:"Jamaica",g:0x5f9a4a,t:8,k:4,h:4,p:4},
+{n:"Nova York",g:0x7a7a7a,tw:8,h:5,p:5,s:0x2f4f6f,hat:0x222222},
+{n:"Geórgia",g:0x6aa84f,h:7,t:4,w:1,p:4},
+{n:"Canadá",g:0x6aa84f,c:1,r:5,t:4},
+{n:"Filadélfia",g:0x5b8f3a,h:8,tw:3,t:4,p:4,s:0x8b5a2b,hat:0x6b4423},
+{n:"Boston",g:0x6aa84f,k:4,tw:4,p:4,s:0x5b3b2b,hat:0x6b4423},
+{n:"Williamsburg",g:0x7a8f4a,tw:4,h:6,p:4,s:0x444444,hat:0x222222},
+{n:"Estados Unidos",g:0x6aa84f,f:1,t:6,h:8,p:5,s:0x1d4ed8,hat:0x222222}
+];
+const T={rei:{b:0x7a1020,l:0x3a2a1a,hat:'k',col:1},ma:{b:0x2f5d8a,l:0x3a3a3a,hat:'c',hc:0x6b5a3a},pe:{b:0x6b5a3a,l:0x4a4032,hat:'w',hc:0x3d3126,col:1},pf:{b:0x7a3f2a,s:0x7a3f2a,l:0x7a3f2a,hat:'n',skirt:1,cap:1,apron:1,col:1},co:{b:0x8b6b3a,l:0x5a4a2a,hat:'c',hc:0x6b5a3a},cf:{b:0x4f6b3a,s:0x7a6a4a,l:0x7a6a4a,hat:'n',skirt:1,cap:1,apron:1},so:{b:0xc0262b,l:0xf0f0f0,hat:'t',hc:0x161616,belt:1},me:{b:0x2f3d5a,l:0x4a4a4a,hat:'g',col:1},ca:{b:0x3b4a6b,l:0x5a4a2a,hat:'t',hc:0x222222},cp:{b:0x1e3a8a,l:0x2b3a55,hat:'t',hc:0x111111,sash:1,gun:1,col:1},gu:{b:0xc0262b,l:0xf0f0f0,hat:'t',hc:0x161616,belt:1,gun:1,col:1}};
+const WHO=['o rei (manto vermelho e coroa, símbolos do poder real) e marinheiros (casaco azul e gorro de lã)','colonos (gibão, calções e gorro de lã) e colonas (vestido, avental e touca branca)','colonos plantadores de tabaco (roupas simples de trabalho e gorro de lã)','peregrinos (cores terrosas, colarinho branco e chapéu de feltro); elas usam touca branca e avental','comerciantes (casaco escuro e peruca branca) e colonos','comerciantes com peruca e colonos','soldados britânicos (casaco vermelho, colete e calças brancos, cinto branco cruzado e chapéu preto de três pontas)','advogados e comerciantes com peruca, e colonos de chapéu de três pontas','colonos comuns (casacos escuros e chapéus de três pontas)','comerciantes com peruca e colonas','colonos e milicianos (casacos e chapéus de três pontas)'];
+let nk='';try{nk=localStorage.getItem('rotaNick')||''}catch(e){}
+const WHO2=['o rei (manto vermelho e coroa, símbolos do poder real) e marinheiros (casaco azul e gorro de lã)','colonos (gibão, calções e gorro de lã) e colonas (vestido, avental e touca branca)','colonos plantadores de tabaco (roupas simples de trabalho e gorro de lã)','representantes eleitos (casacos escuros e peruca) e colonos','peregrinos (cores terrosas, colarinho branco e chapéu de feltro); elas usam touca branca e avental','comerciantes (casaco escuro e peruca branca) e colonos','plantadores (casacos escuros e peruca) e colonos','comerciantes com peruca e colonos','colonos e famílias (roupas simples de lã e linho, gorros e toucas)','soldados britânicos (casaco vermelho, colete e calças brancos, cinto branco cruzado e chapéu preto de três pontas)','advogados e comerciantes com peruca, e colonos de chapéu de três pontas','colonos comuns (casacos escuros e chapéus de três pontas)','comerciantes com peruca e colonas','colonos e milicianos (casacos e chapéus de três pontas)'];
+const PP2=[['rei','ma'],['co','cf'],['co','cf'],['me','co'],['pe','pf'],['me','co'],['me','co'],['me','co'],['co','cf'],['so'],['me','ca'],['ca','co'],['me','cf'],['ca','co']];
+const QA=[
+{q:'Qual era o objetivo de Caboto ao navegar pelo Atlântico?',o:['Encontrar uma rota para a Ásia e novas terras','Levar colonos para a Virgínia','Vender tabaco aos holandeses'],a:0,f:'Caboto buscava uma rota para a Ásia e encontrou a costa norte-americana, o que despertou o interesse inglês.'},
+{q:'Quem fundou Jamestown em 1607?',o:['A Companhia de Londres','O rei da França','Os peregrinos do Mayflower'],a:0,f:'Jamestown foi fundada por uma empresa privada, a Companhia de Londres, com autorização do rei inglês.'},
+{q:'Por que o tabaco de John Rolfe foi tão importante?',o:['Porque se tornou o produto de maior lucro da Virgínia','Porque era usado como moeda na Inglaterra','Porque substituiu o açúcar no Caribe'],a:0,f:'O tabaco se tornou a principal fonte de renda da Virgínia e atraiu mais colonos e mão de obra.'},
+{q:'Qual foi a principal novidade da assembleia de 1619?',o:['Os colonos passaram a eleger representantes para fazer leis','Os holandeses passaram a governar a colônia','A escravidão foi proibida na colônia'],a:0,f:'Foi a primeira assembleia eleita da América inglesa, marcando o início da representação política na região.'},
+{q:'Onde os peregrinos do Mayflower fundaram sua colônia?',o:['Em Plymouth, em Massachusetts','Em Nova York','Na Jamaica'],a:0,f:'Eles fundaram Plymouth, uma das primeiras comunidades inglesas no norte da América.'},
+{q:'O que as Leis de Navegação exigiam das colônias?',o:['Vender certos produtos só para a Inglaterra e usar navios ingleses ou coloniais','Vender tabaco só para os espanhóis','Pagar impostos ao rei da França'],a:0,f:'As colônias precisavam comerciar principalmente com a Inglaterra, o que enriquecia a metrópole.'},
+{q:'Por que a Jamaica era tão valiosa para a Inglaterra?',o:['Por causa das plantações de açúcar','Porque tinha as maiores florestas de pinheiros','Porque ficava perto de Portugal'],a:0,f:'As plantações de açúcar geravam enorme lucro, e isso dependia do trabalho forçado de africanos escravizados.'},
+{q:'Quem Nova York homenageia no nome?',o:['O duque de York, irmão do rei inglês','O rei Henrique VII','Os colonos holandeses'],a:0,f:'O nome homenageava o duque de York, que mais tarde se tornou o rei Jaime II.'},
+{q:'Quem fundou a colônia da Geórgia?',o:['James Oglethorpe','Walter Raleigh','John Smith'],a:0,f:'James Oglethorpe fundou a Geórgia em 1732 e planejou receber pessoas endividadas da Inglaterra.'},
+{q:'Qual território a Inglaterra conquistou da França em 1763?',o:['O Canadá (Nova França)','A Jamaica','O Haiti francês'],a:0,f:'Com o fim da guerra, a França cedeu à Inglaterra o Canadá e outros territórios norte-americanos.'},
+{q:'Qual era o principal argumento dos colonos contra a Lei do Selo?',o:['Não deviam pagar impostos sem representação no Parlamento','A lei proibia o uso de papel','O selo era pago em ouro'],a:0,f:'O lema “nada de impostos sem representação” resumia a revolta: os colonos não tinham deputados no Parlamento.'},
+{q:'Por que o chá foi jogado ao mar em Boston?',o:['Como protesto contra o imposto sobre o chá','Porque o chá estava vencido','Para comemorar a chegada de um navio'],a:0,f:'Foi um protesto contra os impostos e os privilégios impostos pelo Parlamento. O episódio ficou conhecido como Festa do Chá de Boston.'},
+{ord:['Caboto chega à América do Norte (1497)','Atos de Navegação (1651)','Nova York é tomada (1664)','Festa do Chá (1773)'],q:'Toque na ordem em que estes fatos aconteceram.',f:'Muito bem! Da chegada de Caboto à Festa do Chá, a relação entre colônias e Inglaterra foi ficando cada vez mais tensa.'},
+{q:'Em que ano a Inglaterra reconheceu a independência dos Estados Unidos?',o:['1783','1776','1812'],a:0,f:'O Tratado de Paris (1783) encerrou a guerra e reconheceu a independência. A Declaração de 1776 foi o ponto de partida.'}
+];
+
+const QFACTS=[{q:'Em que ano Giovanni Caboto chegou à América do Norte?',o:['1497', '1492', '1607', '1620'],a:0,f:'A viagem de Caboto ocorreu em 1497, a serviço da Inglaterra.'},
+{q:'Assinale a alternativa correta: em que ano Giovanni Caboto chegou à América do Norte?',o:['1497', '1492', '1607', '1620'],a:0,f:'A viagem de Caboto ocorreu em 1497, a serviço da Inglaterra.'},
+{q:'No contexto da colonização inglesa na América, em que ano Giovanni Caboto chegou à América do Norte?',o:['1497', '1492', '1607', '1620'],a:0,f:'A viagem de Caboto ocorreu em 1497, a serviço da Inglaterra.'},
+{q:'Qual monarca inglês apoiou a viagem de Caboto?',o:['Henrique VII', 'Henrique VIII', 'Jaime I', 'Carlos I'],a:0,f:'Henrique VII autorizou a expedição de Caboto.'},
+{q:'Assinale a alternativa correta: qual monarca inglês apoiou a viagem de Caboto?',o:['Henrique VII', 'Henrique VIII', 'Jaime I', 'Carlos I'],a:0,f:'Henrique VII autorizou a expedição de Caboto.'},
+{q:'No contexto da colonização inglesa na América, qual monarca inglês apoiou a viagem de Caboto?',o:['Henrique VII', 'Henrique VIII', 'Jaime I', 'Carlos I'],a:0,f:'Henrique VII autorizou a expedição de Caboto.'},
+{q:'Qual era a principal busca das primeiras expedições inglesas?',o:['Uma rota marítima para a Ásia', 'Uma passagem terrestre para a África', 'Uma rota para o Mediterrâneo', 'Uma ligação com o Pacífico pelo sul'],a:0,f:'Os navegadores procuravam rotas comerciais e riquezas na Ásia.'},
+{q:'Assinale a alternativa correta: qual era a principal busca das primeiras expedições inglesas?',o:['Uma rota marítima para a Ásia', 'Uma passagem terrestre para a África', 'Uma rota para o Mediterrâneo', 'Uma ligação com o Pacífico pelo sul'],a:0,f:'Os navegadores procuravam rotas comerciais e riquezas na Ásia.'},
+{q:'No contexto da colonização inglesa na América, qual era a principal busca das primeiras expedições inglesas?',o:['Uma rota marítima para a Ásia', 'Uma passagem terrestre para a África', 'Uma rota para o Mediterrâneo', 'Uma ligação com o Pacífico pelo sul'],a:0,f:'Os navegadores procuravam rotas comerciais e riquezas na Ásia.'},
+{q:'Em que ano Jamestown foi fundada?',o:['1607', '1497', '1620', '1732'],a:0,f:'Jamestown foi fundada em 1607, na Virgínia.'},
+{q:'Assinale a alternativa correta: em que ano Jamestown foi fundada?',o:['1607', '1497', '1620', '1732'],a:0,f:'Jamestown foi fundada em 1607, na Virgínia.'},
+{q:'No contexto da colonização inglesa na América, em que ano Jamestown foi fundada?',o:['1607', '1497', '1620', '1732'],a:0,f:'Jamestown foi fundada em 1607, na Virgínia.'},
+{q:'Em qual região atual ficava Jamestown?',o:['Virgínia', 'Massachusetts', 'Geórgia', 'Pensilvânia'],a:0,f:'Jamestown foi estabelecida na região da Virgínia.'},
+{q:'Assinale a alternativa correta: em qual região atual ficava Jamestown?',o:['Virgínia', 'Massachusetts', 'Geórgia', 'Pensilvânia'],a:0,f:'Jamestown foi estabelecida na região da Virgínia.'},
+{q:'No contexto da colonização inglesa na América, em qual região atual ficava Jamestown?',o:['Virgínia', 'Massachusetts', 'Geórgia', 'Pensilvânia'],a:0,f:'Jamestown foi estabelecida na região da Virgínia.'},
+{q:'Qual organização financiou a fundação de Jamestown?',o:['Companhia de Londres', 'Companhia das Índias Orientais Holandesas', 'Companhia da Baía de Hudson', 'Companhia da Virgínia Francesa'],a:0,f:'A Companhia de Londres organizou a expedição que fundou Jamestown.'},
+{q:'Assinale a alternativa correta: qual organização financiou a fundação de Jamestown?',o:['Companhia de Londres', 'Companhia das Índias Orientais Holandesas', 'Companhia da Baía de Hudson', 'Companhia da Virgínia Francesa'],a:0,f:'A Companhia de Londres organizou a expedição que fundou Jamestown.'},
+{q:'No contexto da colonização inglesa na América, qual organização financiou a fundação de Jamestown?',o:['Companhia de Londres', 'Companhia das Índias Orientais Holandesas', 'Companhia da Baía de Hudson', 'Companhia da Virgínia Francesa'],a:0,f:'A Companhia de Londres organizou a expedição que fundou Jamestown.'},
+{q:'Qual atividade econômica impulsionou a Virgínia no século XVII?',o:['Cultivo do tabaco', 'Extração de petróleo', 'Produção de seda', 'Mineração de carvão'],a:0,f:'O tabaco tornou-se um produto de exportação muito lucrativo na Virgínia.'},
+{q:'Assinale a alternativa correta: qual atividade econômica impulsionou a Virgínia no século XVII?',o:['Cultivo do tabaco', 'Extração de petróleo', 'Produção de seda', 'Mineração de carvão'],a:0,f:'O tabaco tornou-se um produto de exportação muito lucrativo na Virgínia.'},
+{q:'No contexto da colonização inglesa na América, qual atividade econômica impulsionou a Virgínia no século XVII?',o:['Cultivo do tabaco', 'Extração de petróleo', 'Produção de seda', 'Mineração de carvão'],a:0,f:'O tabaco tornou-se um produto de exportação muito lucrativo na Virgínia.'},
+{q:'Quem aperfeiçoou o cultivo comercial do tabaco na Virgínia?',o:['John Rolfe', 'John Smith', 'James Oglethorpe', 'William Penn'],a:0,f:'John Rolfe ajudou a desenvolver o cultivo de tabaco para exportação.'},
+{q:'Assinale a alternativa correta: quem aperfeiçoou o cultivo comercial do tabaco na Virgínia?',o:['John Rolfe', 'John Smith', 'James Oglethorpe', 'William Penn'],a:0,f:'John Rolfe ajudou a desenvolver o cultivo de tabaco para exportação.'},
+{q:'No contexto da colonização inglesa na América, quem aperfeiçoou o cultivo comercial do tabaco na Virgínia?',o:['John Rolfe', 'John Smith', 'James Oglethorpe', 'William Penn'],a:0,f:'John Rolfe ajudou a desenvolver o cultivo de tabaco para exportação.'},
+{q:'Qual foi uma consequência da expansão das plantações de tabaco?',o:['Aumento da demanda por mão de obra', 'Fim do comércio atlântico', 'Abandono dos portos', 'Proibição da agricultura'],a:0,f:'As grandes plantações exigiam muita mão de obra e ampliaram a exploração de trabalhadores.'},
+{q:'Assinale a alternativa correta: qual foi uma consequência da expansão das plantações de tabaco?',o:['Aumento da demanda por mão de obra', 'Fim do comércio atlântico', 'Abandono dos portos', 'Proibição da agricultura'],a:0,f:'As grandes plantações exigiam muita mão de obra e ampliaram a exploração de trabalhadores.'},
+{q:'No contexto da colonização inglesa na América, qual foi uma consequência da expansão das plantações de tabaco?',o:['Aumento da demanda por mão de obra', 'Fim do comércio atlântico', 'Abandono dos portos', 'Proibição da agricultura'],a:0,f:'As grandes plantações exigiam muita mão de obra e ampliaram a exploração de trabalhadores.'},
+{q:'O que aconteceu em Jamestown em 1619 no campo político?',o:['Foi criada uma assembleia representativa', 'Foi declarada a independência', 'Foi abolida a monarquia', 'Foi assinado o Tratado de Paris'],a:0,f:'A assembleia da Virgínia de 1619 foi um marco de representação colonial.'},
+{q:'Assinale a alternativa correta: o que aconteceu em Jamestown em 1619 no campo político?',o:['Foi criada uma assembleia representativa', 'Foi declarada a independência', 'Foi abolida a monarquia', 'Foi assinado o Tratado de Paris'],a:0,f:'A assembleia da Virgínia de 1619 foi um marco de representação colonial.'},
+{q:'No contexto da colonização inglesa na América, o que aconteceu em Jamestown em 1619 no campo político?',o:['Foi criada uma assembleia representativa', 'Foi declarada a independência', 'Foi abolida a monarquia', 'Foi assinado o Tratado de Paris'],a:0,f:'A assembleia da Virgínia de 1619 foi um marco de representação colonial.'},
+{q:'Como eram escolhidos os representantes da assembleia da Virgínia?',o:['Eram eleitos por parte dos colonos', 'Eram sorteados entre os marinheiros', 'Eram nomeados pelo rei da França', 'Eram escolhidos pelos povos indígenas'],a:0,f:'A assembleia incluía representantes eleitos por setores dos colonos; a participação era limitada.'},
+{q:'Assinale a alternativa correta: como eram escolhidos os representantes da assembleia da Virgínia?',o:['Eram eleitos por parte dos colonos', 'Eram sorteados entre os marinheiros', 'Eram nomeados pelo rei da França', 'Eram escolhidos pelos povos indígenas'],a:0,f:'A assembleia incluía representantes eleitos por setores dos colonos; a participação era limitada.'},
+{q:'No contexto da colonização inglesa na América, como eram escolhidos os representantes da assembleia da Virgínia?',o:['Eram eleitos por parte dos colonos', 'Eram sorteados entre os marinheiros', 'Eram nomeados pelo rei da França', 'Eram escolhidos pelos povos indígenas'],a:0,f:'A assembleia incluía representantes eleitos por setores dos colonos; a participação era limitada.'},
+{q:'Em que navio os peregrinos atravessaram o Atlântico em 1620?',o:['Mayflower', 'Santa Maria', 'Golden Hind', 'Endeavour'],a:0,f:'O Mayflower transportou os peregrinos que chegaram à região de Plymouth.'},
+{q:'Assinale a alternativa correta: em que navio os peregrinos atravessaram o Atlântico em 1620?',o:['Mayflower', 'Santa Maria', 'Golden Hind', 'Endeavour'],a:0,f:'O Mayflower transportou os peregrinos que chegaram à região de Plymouth.'},
+{q:'No contexto da colonização inglesa na América, em que navio os peregrinos atravessaram o Atlântico em 1620?',o:['Mayflower', 'Santa Maria', 'Golden Hind', 'Endeavour'],a:0,f:'O Mayflower transportou os peregrinos que chegaram à região de Plymouth.'},
+{q:'Onde os peregrinos estabeleceram Plymouth?',o:['Massachusetts', 'Virgínia', 'Geórgia', 'Carolina do Sul'],a:0,f:'Plymouth foi fundada na região que hoje integra Massachusetts.'},
+{q:'Assinale a alternativa correta: onde os peregrinos estabeleceram Plymouth?',o:['Massachusetts', 'Virgínia', 'Geórgia', 'Carolina do Sul'],a:0,f:'Plymouth foi fundada na região que hoje integra Massachusetts.'},
+{q:'No contexto da colonização inglesa na América, onde os peregrinos estabeleceram Plymouth?',o:['Massachusetts', 'Virgínia', 'Geórgia', 'Carolina do Sul'],a:0,f:'Plymouth foi fundada na região que hoje integra Massachusetts.'},
+{q:'Qual documento foi firmado pelos passageiros do Mayflower?',o:['Pacto do Mayflower', 'Tratado de Paris', 'Carta Magna', 'Declaração de Independência'],a:0,f:'O Pacto do Mayflower estabeleceu um compromisso de autogoverno entre os signatários.'},
+{q:'Assinale a alternativa correta: qual documento foi firmado pelos passageiros do Mayflower?',o:['Pacto do Mayflower', 'Tratado de Paris', 'Carta Magna', 'Declaração de Independência'],a:0,f:'O Pacto do Mayflower estabeleceu um compromisso de autogoverno entre os signatários.'},
+{q:'No contexto da colonização inglesa na América, qual documento foi firmado pelos passageiros do Mayflower?',o:['Pacto do Mayflower', 'Tratado de Paris', 'Carta Magna', 'Declaração de Independência'],a:0,f:'O Pacto do Mayflower estabeleceu um compromisso de autogoverno entre os signatários.'},
+{q:'Qual era uma característica de muitas colônias da Nova Inglaterra?',o:['Pequenas propriedades e comércio marítimo', 'Grandes minas de ouro', 'Plantação exclusiva de algodão', 'Economia baseada no petróleo'],a:0,f:'A região combinava agricultura familiar, pesca, construção naval e comércio.'},
+{q:'Assinale a alternativa correta: qual era uma característica de muitas colônias da Nova Inglaterra?',o:['Pequenas propriedades e comércio marítimo', 'Grandes minas de ouro', 'Plantação exclusiva de algodão', 'Economia baseada no petróleo'],a:0,f:'A região combinava agricultura familiar, pesca, construção naval e comércio.'},
+{q:'No contexto da colonização inglesa na América, qual era uma característica de muitas colônias da Nova Inglaterra?',o:['Pequenas propriedades e comércio marítimo', 'Grandes minas de ouro', 'Plantação exclusiva de algodão', 'Economia baseada no petróleo'],a:0,f:'A região combinava agricultura familiar, pesca, construção naval e comércio.'},
+{q:'Qual atividade era importante nos portos da Nova Inglaterra?',o:['Construção naval', 'Extração de borracha', 'Cultivo de café', 'Produção de automóveis'],a:0,f:'A madeira disponível favoreceu a construção de navios e o comércio marítimo.'},
+{q:'Assinale a alternativa correta: qual atividade era importante nos portos da Nova Inglaterra?',o:['Construção naval', 'Extração de borracha', 'Cultivo de café', 'Produção de automóveis'],a:0,f:'A madeira disponível favoreceu a construção de navios e o comércio marítimo.'},
+{q:'No contexto da colonização inglesa na América, qual atividade era importante nos portos da Nova Inglaterra?',o:['Construção naval', 'Extração de borracha', 'Cultivo de café', 'Produção de automóveis'],a:0,f:'A madeira disponível favoreceu a construção de navios e o comércio marítimo.'},
+{q:'Qual era um produto importante das colônias do sul?',o:['Tabaco', 'Trigo sarraceno apenas', 'Lã industrial', 'Carvão mineral'],a:0,f:'O tabaco foi central em partes da economia das colônias sulistas.'},
+{q:'Assinale a alternativa correta: qual era um produto importante das colônias do sul?',o:['Tabaco', 'Trigo sarraceno apenas', 'Lã industrial', 'Carvão mineral'],a:0,f:'O tabaco foi central em partes da economia das colônias sulistas.'},
+{q:'No contexto da colonização inglesa na América, qual era um produto importante das colônias do sul?',o:['Tabaco', 'Trigo sarraceno apenas', 'Lã industrial', 'Carvão mineral'],a:0,f:'O tabaco foi central em partes da economia das colônias sulistas.'},
+{q:'Qual produto tornou Barbados e outras ilhas caribenhas muito lucrativas?',o:['Açúcar', 'Trigo', 'Madeira', 'Peles'],a:0,f:'O açúcar das plantações caribenhas gerava grandes lucros para os impérios europeus.'},
+{q:'Assinale a alternativa correta: qual produto tornou Barbados e outras ilhas caribenhas muito lucrativas?',o:['Açúcar', 'Trigo', 'Madeira', 'Peles'],a:0,f:'O açúcar das plantações caribenhas gerava grandes lucros para os impérios europeus.'},
+{q:'No contexto da colonização inglesa na América, qual produto tornou Barbados e outras ilhas caribenhas muito lucrativas?',o:['Açúcar', 'Trigo', 'Madeira', 'Peles'],a:0,f:'O açúcar das plantações caribenhas gerava grandes lucros para os impérios europeus.'},
+{q:'Que sistema de trabalho sustentou muitas plantações açucareiras?',o:['Trabalho escravizado', 'Trabalho exclusivamente assalariado', 'Serviço militar voluntário', 'Trabalho automatizado'],a:0,f:'A produção açucareira foi sustentada pela escravização e exploração brutal de africanos.'},
+{q:'Assinale a alternativa correta: que sistema de trabalho sustentou muitas plantações açucareiras?',o:['Trabalho escravizado', 'Trabalho exclusivamente assalariado', 'Serviço militar voluntário', 'Trabalho automatizado'],a:0,f:'A produção açucareira foi sustentada pela escravização e exploração brutal de africanos.'},
+{q:'No contexto da colonização inglesa na América, que sistema de trabalho sustentou muitas plantações açucareiras?',o:['Trabalho escravizado', 'Trabalho exclusivamente assalariado', 'Serviço militar voluntário', 'Trabalho automatizado'],a:0,f:'A produção açucareira foi sustentada pela escravização e exploração brutal de africanos.'},
+{q:'Qual país europeu controlou inicialmente Nova Amsterdã?',o:['Províncias Unidas (holandeses)', 'Portugal', 'Espanha', 'Suécia'],a:0,f:'Nova Amsterdã era uma colônia neerlandesa antes de passar ao domínio inglês.'},
+{q:'Assinale a alternativa correta: qual país europeu controlou inicialmente Nova Amsterdã?',o:['Províncias Unidas (holandeses)', 'Portugal', 'Espanha', 'Suécia'],a:0,f:'Nova Amsterdã era uma colônia neerlandesa antes de passar ao domínio inglês.'},
+{q:'No contexto da colonização inglesa na América, qual país europeu controlou inicialmente Nova Amsterdã?',o:['Províncias Unidas (holandeses)', 'Portugal', 'Espanha', 'Suécia'],a:0,f:'Nova Amsterdã era uma colônia neerlandesa antes de passar ao domínio inglês.'},
+{q:'Em que ano os ingleses tomaram Nova Amsterdã?',o:['1664', '1607', '1620', '1763'],a:0,f:'A Inglaterra tomou Nova Amsterdã em 1664.'},
+{q:'Assinale a alternativa correta: em que ano os ingleses tomaram Nova Amsterdã?',o:['1664', '1607', '1620', '1763'],a:0,f:'A Inglaterra tomou Nova Amsterdã em 1664.'},
+{q:'No contexto da colonização inglesa na América, em que ano os ingleses tomaram Nova Amsterdã?',o:['1664', '1607', '1620', '1763'],a:0,f:'A Inglaterra tomou Nova Amsterdã em 1664.'},
+{q:'Qual nome os ingleses deram a Nova Amsterdã?',o:['Nova York', 'Boston', 'Filadélfia', 'Charleston'],a:0,f:'O assentamento passou a se chamar Nova York, em homenagem ao duque de York.'},
+{q:'Assinale a alternativa correta: qual nome os ingleses deram a Nova Amsterdã?',o:['Nova York', 'Boston', 'Filadélfia', 'Charleston'],a:0,f:'O assentamento passou a se chamar Nova York, em homenagem ao duque de York.'},
+{q:'No contexto da colonização inglesa na América, qual nome os ingleses deram a Nova Amsterdã?',o:['Nova York', 'Boston', 'Filadélfia', 'Charleston'],a:0,f:'O assentamento passou a se chamar Nova York, em homenagem ao duque de York.'},
+{q:'A quem o nome Nova York fazia referência?',o:['Duque de York', 'John Rolfe', 'Oliver Cromwell', 'James Oglethorpe'],a:0,f:'O nome homenageava o duque de York, futuro rei Jaime II.'},
+{q:'Assinale a alternativa correta: a quem o nome Nova York fazia referência?',o:['Duque de York', 'John Rolfe', 'Oliver Cromwell', 'James Oglethorpe'],a:0,f:'O nome homenageava o duque de York, futuro rei Jaime II.'},
+{q:'No contexto da colonização inglesa na América, a quem o nome Nova York fazia referência?',o:['Duque de York', 'John Rolfe', 'Oliver Cromwell', 'James Oglethorpe'],a:0,f:'O nome homenageava o duque de York, futuro rei Jaime II.'},
+{q:'Qual colônia foi fundada por William Penn?',o:['Pensilvânia', 'Virgínia', 'Geórgia', 'Massachusetts'],a:0,f:'William Penn recebeu a concessão que deu origem à Pensilvânia.'},
+{q:'Assinale a alternativa correta: qual colônia foi fundada por William Penn?',o:['Pensilvânia', 'Virgínia', 'Geórgia', 'Massachusetts'],a:0,f:'William Penn recebeu a concessão que deu origem à Pensilvânia.'},
+{q:'No contexto da colonização inglesa na América, qual colônia foi fundada por William Penn?',o:['Pensilvânia', 'Virgínia', 'Geórgia', 'Massachusetts'],a:0,f:'William Penn recebeu a concessão que deu origem à Pensilvânia.'},
+{q:'Qual cidade se tornou importante centro da Pensilvânia?',o:['Filadélfia', 'Jamestown', 'Plymouth', 'Savannah'],a:0,f:'Filadélfia tornou-se um centro comercial e político da Pensilvânia.'},
+{q:'Assinale a alternativa correta: qual cidade se tornou importante centro da Pensilvânia?',o:['Filadélfia', 'Jamestown', 'Plymouth', 'Savannah'],a:0,f:'Filadélfia tornou-se um centro comercial e político da Pensilvânia.'},
+{q:'No contexto da colonização inglesa na América, qual cidade se tornou importante centro da Pensilvânia?',o:['Filadélfia', 'Jamestown', 'Plymouth', 'Savannah'],a:0,f:'Filadélfia tornou-se um centro comercial e político da Pensilvânia.'},
+{q:'Qual princípio William Penn procurou promover na Pensilvânia?',o:['Tolerância religiosa', 'Proibição de toda religião', 'Governo militar permanente', 'Fechamento do comércio'],a:0,f:'Penn promoveu a tolerância religiosa, embora a sociedade colonial mantivesse desigualdades.'},
+{q:'Assinale a alternativa correta: qual princípio William Penn procurou promover na Pensilvânia?',o:['Tolerância religiosa', 'Proibição de toda religião', 'Governo militar permanente', 'Fechamento do comércio'],a:0,f:'Penn promoveu a tolerância religiosa, embora a sociedade colonial mantivesse desigualdades.'},
+{q:'No contexto da colonização inglesa na América, qual princípio William Penn procurou promover na Pensilvânia?',o:['Tolerância religiosa', 'Proibição de toda religião', 'Governo militar permanente', 'Fechamento do comércio'],a:0,f:'Penn promoveu a tolerância religiosa, embora a sociedade colonial mantivesse desigualdades.'},
+{q:'Quem fundou a colônia da Geórgia em 1732?',o:['James Oglethorpe', 'William Penn', 'John Rolfe', 'Giovanni Caboto'],a:0,f:'James Oglethorpe foi um dos principais responsáveis pela fundação da Geórgia.'},
+{q:'Assinale a alternativa correta: quem fundou a colônia da Geórgia em 1732?',o:['James Oglethorpe', 'William Penn', 'John Rolfe', 'Giovanni Caboto'],a:0,f:'James Oglethorpe foi um dos principais responsáveis pela fundação da Geórgia.'},
+{q:'No contexto da colonização inglesa na América, quem fundou a colônia da Geórgia em 1732?',o:['James Oglethorpe', 'William Penn', 'John Rolfe', 'Giovanni Caboto'],a:0,f:'James Oglethorpe foi um dos principais responsáveis pela fundação da Geórgia.'},
+{q:'Qual era uma intenção inicial do projeto da Geórgia?',o:['Criar uma colônia de pequenos proprietários e servir de fronteira', 'Fundar uma colônia de mineração de ouro', 'Transferir a capital inglesa', 'Criar uma base no Alasca'],a:0,f:'A Geórgia foi planejada como colônia de pequenos proprietários e zona de defesa ao sul.'},
+{q:'Assinale a alternativa correta: qual era uma intenção inicial do projeto da Geórgia?',o:['Criar uma colônia de pequenos proprietários e servir de fronteira', 'Fundar uma colônia de mineração de ouro', 'Transferir a capital inglesa', 'Criar uma base no Alasca'],a:0,f:'A Geórgia foi planejada como colônia de pequenos proprietários e zona de defesa ao sul.'},
+{q:'No contexto da colonização inglesa na América, qual era uma intenção inicial do projeto da Geórgia?',o:['Criar uma colônia de pequenos proprietários e servir de fronteira', 'Fundar uma colônia de mineração de ouro', 'Transferir a capital inglesa', 'Criar uma base no Alasca'],a:0,f:'A Geórgia foi planejada como colônia de pequenos proprietários e zona de defesa ao sul.'},
+{q:'Qual era a relação econômica entre metrópole e colônias?',o:['As colônias forneciam matérias-primas e compravam manufaturados', 'A Inglaterra dependia de produtos industriais coloniais apenas', 'As colônias não comerciavam com a Europa', 'O comércio era proibido em todos os portos'],a:0,f:'O mercantilismo buscava beneficiar a metrópole por meio do controle comercial.'},
+{q:'Assinale a alternativa correta: qual era a relação econômica entre metrópole e colônias?',o:['As colônias forneciam matérias-primas e compravam manufaturados', 'A Inglaterra dependia de produtos industriais coloniais apenas', 'As colônias não comerciavam com a Europa', 'O comércio era proibido em todos os portos'],a:0,f:'O mercantilismo buscava beneficiar a metrópole por meio do controle comercial.'},
+{q:'No contexto da colonização inglesa na América, qual era a relação econômica entre metrópole e colônias?',o:['As colônias forneciam matérias-primas e compravam manufaturados', 'A Inglaterra dependia de produtos industriais coloniais apenas', 'As colônias não comerciavam com a Europa', 'O comércio era proibido em todos os portos'],a:0,f:'O mercantilismo buscava beneficiar a metrópole por meio do controle comercial.'},
+{q:'O que o mercantilismo defendia?',o:['Intervenção do Estado e acúmulo de riqueza', 'Livre comércio sem regras em qualquer situação', 'Fim das atividades comerciais', 'Economia sem moeda'],a:0,f:'O mercantilismo associava riqueza ao comércio, metais preciosos e ação do Estado.'},
+{q:'Assinale a alternativa correta: o que o mercantilismo defendia?',o:['Intervenção do Estado e acúmulo de riqueza', 'Livre comércio sem regras em qualquer situação', 'Fim das atividades comerciais', 'Economia sem moeda'],a:0,f:'O mercantilismo associava riqueza ao comércio, metais preciosos e ação do Estado.'},
+{q:'No contexto da colonização inglesa na América, o que o mercantilismo defendia?',o:['Intervenção do Estado e acúmulo de riqueza', 'Livre comércio sem regras em qualquer situação', 'Fim das atividades comerciais', 'Economia sem moeda'],a:0,f:'O mercantilismo associava riqueza ao comércio, metais preciosos e ação do Estado.'},
+{q:'O que as Leis de Navegação inglesas buscavam controlar?',o:['O comércio marítimo colonial', 'A escolha de religiões na Inglaterra', 'A agricultura na França', 'A navegação no oceano Índico por Portugal'],a:0,f:'As leis restringiam rotas, navios e parceiros comerciais das colônias.'},
+{q:'Assinale a alternativa correta: o que as Leis de Navegação inglesas buscavam controlar?',o:['O comércio marítimo colonial', 'A escolha de religiões na Inglaterra', 'A agricultura na França', 'A navegação no oceano Índico por Portugal'],a:0,f:'As leis restringiam rotas, navios e parceiros comerciais das colônias.'},
+{q:'No contexto da colonização inglesa na América, o que as Leis de Navegação inglesas buscavam controlar?',o:['O comércio marítimo colonial', 'A escolha de religiões na Inglaterra', 'A agricultura na França', 'A navegação no oceano Índico por Portugal'],a:0,f:'As leis restringiam rotas, navios e parceiros comerciais das colônias.'},
+{q:'Em que ano foi aprovada a primeira Lei de Navegação de Cromwell?',o:['1651', '1497', '1732', '1776'],a:0,f:'A Lei de Navegação de 1651 fortaleceu o controle inglês sobre o comércio marítimo.'},
+{q:'Assinale a alternativa correta: em que ano foi aprovada a primeira Lei de Navegação de Cromwell?',o:['1651', '1497', '1732', '1776'],a:0,f:'A Lei de Navegação de 1651 fortaleceu o controle inglês sobre o comércio marítimo.'},
+{q:'No contexto da colonização inglesa na América, em que ano foi aprovada a primeira Lei de Navegação de Cromwell?',o:['1651', '1497', '1732', '1776'],a:0,f:'A Lei de Navegação de 1651 fortaleceu o controle inglês sobre o comércio marítimo.'},
+{q:'Qual era um efeito das restrições comerciais inglesas?',o:['Limitar o comércio colonial com rivais da Inglaterra', 'Garantir independência imediata', 'Acabar com todos os impostos', 'Eliminar a navegação atlântica'],a:0,f:'As regras procuravam direcionar o comércio colonial para navios e mercados autorizados.'},
+{q:'Assinale a alternativa correta: qual era um efeito das restrições comerciais inglesas?',o:['Limitar o comércio colonial com rivais da Inglaterra', 'Garantir independência imediata', 'Acabar com todos os impostos', 'Eliminar a navegação atlântica'],a:0,f:'As regras procuravam direcionar o comércio colonial para navios e mercados autorizados.'},
+{q:'No contexto da colonização inglesa na América, qual era um efeito das restrições comerciais inglesas?',o:['Limitar o comércio colonial com rivais da Inglaterra', 'Garantir independência imediata', 'Acabar com todos os impostos', 'Eliminar a navegação atlântica'],a:0,f:'As regras procuravam direcionar o comércio colonial para navios e mercados autorizados.'},
+{q:'Qual conflito terminou com o Tratado de Paris de 1763?',o:['Guerra dos Sete Anos', 'Guerra de 1812', 'Guerra Civil Americana', 'Guerra da Crimeia'],a:0,f:'O Tratado de Paris de 1763 encerrou a guerra entre potências europeias, incluindo a disputa na América do Norte.'},
+{q:'Assinale a alternativa correta: qual conflito terminou com o Tratado de Paris de 1763?',o:['Guerra dos Sete Anos', 'Guerra de 1812', 'Guerra Civil Americana', 'Guerra da Crimeia'],a:0,f:'O Tratado de Paris de 1763 encerrou a guerra entre potências europeias, incluindo a disputa na América do Norte.'},
+{q:'No contexto da colonização inglesa na América, qual conflito terminou com o Tratado de Paris de 1763?',o:['Guerra dos Sete Anos', 'Guerra de 1812', 'Guerra Civil Americana', 'Guerra da Crimeia'],a:0,f:'O Tratado de Paris de 1763 encerrou a guerra entre potências europeias, incluindo a disputa na América do Norte.'},
+{q:'Que território importante a França cedeu à Grã-Bretanha em 1763?',o:['Canadá', 'Cuba', 'Brasil', 'México'],a:0,f:'A França cedeu o Canadá à Grã-Bretanha pelo acordo de 1763.'},
+{q:'Assinale a alternativa correta: que território importante a França cedeu à Grã-Bretanha em 1763?',o:['Canadá', 'Cuba', 'Brasil', 'México'],a:0,f:'A França cedeu o Canadá à Grã-Bretanha pelo acordo de 1763.'},
+{q:'No contexto da colonização inglesa na América, que território importante a França cedeu à Grã-Bretanha em 1763?',o:['Canadá', 'Cuba', 'Brasil', 'México'],a:0,f:'A França cedeu o Canadá à Grã-Bretanha pelo acordo de 1763.'},
+{q:'Por que a vitória britânica em 1763 afetou as colônias?',o:['Aumentou os custos de defesa e as tensões fiscais', 'Acabou com o Parlamento', 'Tornou as colônias independentes', 'Eliminou a presença britânica'],a:0,f:'A dívida e os custos de administração levaram a novas medidas fiscais britânicas.'},
+{q:'Assinale a alternativa correta: por que a vitória britânica em 1763 afetou as colônias?',o:['Aumentou os custos de defesa e as tensões fiscais', 'Acabou com o Parlamento', 'Tornou as colônias independentes', 'Eliminou a presença britânica'],a:0,f:'A dívida e os custos de administração levaram a novas medidas fiscais britânicas.'},
+{q:'No contexto da colonização inglesa na América, por que a vitória britânica em 1763 afetou as colônias?',o:['Aumentou os custos de defesa e as tensões fiscais', 'Acabou com o Parlamento', 'Tornou as colônias independentes', 'Eliminou a presença britânica'],a:0,f:'A dívida e os custos de administração levaram a novas medidas fiscais britânicas.'},
+{q:'Qual lei de 1765 taxou materiais impressos nas colônias?',o:['Lei do Selo', 'Lei do Chá', 'Lei do Açúcar de 1733', 'Lei do Alojamento de 1774'],a:0,f:'A Lei do Selo exigia selos fiscais em documentos e impressos.'},
+{q:'Assinale a alternativa correta: qual lei de 1765 taxou materiais impressos nas colônias?',o:['Lei do Selo', 'Lei do Chá', 'Lei do Açúcar de 1733', 'Lei do Alojamento de 1774'],a:0,f:'A Lei do Selo exigia selos fiscais em documentos e impressos.'},
+{q:'No contexto da colonização inglesa na América, qual lei de 1765 taxou materiais impressos nas colônias?',o:['Lei do Selo', 'Lei do Chá', 'Lei do Açúcar de 1733', 'Lei do Alojamento de 1774'],a:0,f:'A Lei do Selo exigia selos fiscais em documentos e impressos.'},
+{q:'Qual argumento ficou conhecido nos protestos contra os impostos britânicos?',o:['Não há tributação sem representação', 'Um rei, um continente', 'Comércio sem navios', 'Açúcar para todos'],a:0,f:'Os colonos contestavam impostos aprovados por um Parlamento no qual não elegiam representantes.'},
+{q:'Assinale a alternativa correta: qual argumento ficou conhecido nos protestos contra os impostos britânicos?',o:['Não há tributação sem representação', 'Um rei, um continente', 'Comércio sem navios', 'Açúcar para todos'],a:0,f:'Os colonos contestavam impostos aprovados por um Parlamento no qual não elegiam representantes.'},
+{q:'No contexto da colonização inglesa na América, qual argumento ficou conhecido nos protestos contra os impostos britânicos?',o:['Não há tributação sem representação', 'Um rei, um continente', 'Comércio sem navios', 'Açúcar para todos'],a:0,f:'Os colonos contestavam impostos aprovados por um Parlamento no qual não elegiam representantes.'},
+{q:'O que eram os Filhos da Liberdade?',o:['Grupos que protestavam contra políticas britânicas', 'Tropas francesas no Canadá', 'Uma companhia de navegação', 'Um grupo de governadores reais'],a:0,f:'Os Filhos da Liberdade organizaram protestos contra medidas fiscais britânicas.'},
+{q:'Assinale a alternativa correta: o que eram os Filhos da Liberdade?',o:['Grupos que protestavam contra políticas britânicas', 'Tropas francesas no Canadá', 'Uma companhia de navegação', 'Um grupo de governadores reais'],a:0,f:'Os Filhos da Liberdade organizaram protestos contra medidas fiscais britânicas.'},
+{q:'No contexto da colonização inglesa na América, o que eram os Filhos da Liberdade?',o:['Grupos que protestavam contra políticas britânicas', 'Tropas francesas no Canadá', 'Uma companhia de navegação', 'Um grupo de governadores reais'],a:0,f:'Os Filhos da Liberdade organizaram protestos contra medidas fiscais britânicas.'},
+{q:'Em que cidade ocorreu o massacre de 1770 conhecido como Massacre de Boston?',o:['Boston', 'Nova York', 'Jamestown', 'Savannah'],a:0,f:'O episódio ocorreu em Boston, em março de 1770.'},
+{q:'Assinale a alternativa correta: em que cidade ocorreu o massacre de 1770 conhecido como Massacre de Boston?',o:['Boston', 'Nova York', 'Jamestown', 'Savannah'],a:0,f:'O episódio ocorreu em Boston, em março de 1770.'},
+{q:'No contexto da colonização inglesa na América, em que cidade ocorreu o massacre de 1770 conhecido como Massacre de Boston?',o:['Boston', 'Nova York', 'Jamestown', 'Savannah'],a:0,f:'O episódio ocorreu em Boston, em março de 1770.'},
+{q:'Qual evento de 1773 ficou conhecido como Festa do Chá de Boston?',o:['Protesto contra o imposto e o monopólio do chá', 'Celebração da independência', 'Assinatura do Tratado de Paris', 'Fundação de Plymouth'],a:0,f:'Manifestantes lançaram carregamentos de chá ao porto em protesto contra a política britânica.'},
+{q:'Assinale a alternativa correta: qual evento de 1773 ficou conhecido como Festa do Chá de Boston?',o:['Protesto contra o imposto e o monopólio do chá', 'Celebração da independência', 'Assinatura do Tratado de Paris', 'Fundação de Plymouth'],a:0,f:'Manifestantes lançaram carregamentos de chá ao porto em protesto contra a política britânica.'},
+{q:'No contexto da colonização inglesa na América, qual evento de 1773 ficou conhecido como Festa do Chá de Boston?',o:['Protesto contra o imposto e o monopólio do chá', 'Celebração da independência', 'Assinatura do Tratado de Paris', 'Fundação de Plymouth'],a:0,f:'Manifestantes lançaram carregamentos de chá ao porto em protesto contra a política britânica.'},
+{q:'Qual foi uma resposta britânica à Festa do Chá de Boston?',o:['Leis coercitivas, chamadas de intoleráveis pelos colonos', 'Concessão imediata de independência', 'Abolição do Parlamento', 'Entrega do Canadá à França'],a:0,f:'As medidas punitivas de 1774 aumentaram a oposição colonial.'},
+{q:'Assinale a alternativa correta: qual foi uma resposta britânica à Festa do Chá de Boston?',o:['Leis coercitivas, chamadas de intoleráveis pelos colonos', 'Concessão imediata de independência', 'Abolição do Parlamento', 'Entrega do Canadá à França'],a:0,f:'As medidas punitivas de 1774 aumentaram a oposição colonial.'},
+{q:'No contexto da colonização inglesa na América, qual foi uma resposta britânica à Festa do Chá de Boston?',o:['Leis coercitivas, chamadas de intoleráveis pelos colonos', 'Concessão imediata de independência', 'Abolição do Parlamento', 'Entrega do Canadá à França'],a:0,f:'As medidas punitivas de 1774 aumentaram a oposição colonial.'},
+{q:'Em que ano se reuniu o Primeiro Congresso Continental?',o:['1774', '1619', '1651', '1783'],a:0,f:'O Primeiro Congresso Continental reuniu delegados em 1774 para coordenar a reação colonial.'},
+{q:'Assinale a alternativa correta: em que ano se reuniu o Primeiro Congresso Continental?',o:['1774', '1619', '1651', '1783'],a:0,f:'O Primeiro Congresso Continental reuniu delegados em 1774 para coordenar a reação colonial.'},
+{q:'No contexto da colonização inglesa na América, em que ano se reuniu o Primeiro Congresso Continental?',o:['1774', '1619', '1651', '1783'],a:0,f:'O Primeiro Congresso Continental reuniu delegados em 1774 para coordenar a reação colonial.'},
+{q:'Qual foi o objetivo do Primeiro Congresso Continental?',o:['Coordenar a resistência às medidas britânicas', 'Escolher um novo rei inglês', 'Fundar a colônia da Geórgia', 'Negociar a compra do Canadá'],a:0,f:'Os delegados organizaram uma resposta comum às medidas britânicas.'},
+{q:'Assinale a alternativa correta: qual foi o objetivo do Primeiro Congresso Continental?',o:['Coordenar a resistência às medidas britânicas', 'Escolher um novo rei inglês', 'Fundar a colônia da Geórgia', 'Negociar a compra do Canadá'],a:0,f:'Os delegados organizaram uma resposta comum às medidas britânicas.'},
+{q:'No contexto da colonização inglesa na América, qual foi o objetivo do Primeiro Congresso Continental?',o:['Coordenar a resistência às medidas britânicas', 'Escolher um novo rei inglês', 'Fundar a colônia da Geórgia', 'Negociar a compra do Canadá'],a:0,f:'Os delegados organizaram uma resposta comum às medidas britânicas.'},
+{q:'Em que ano começaram os combates da Revolução Americana?',o:['1775', '1607', '1763', '1783'],a:0,f:'Os combates começaram em 1775, em Lexington e Concord.'},
+{q:'Assinale a alternativa correta: em que ano começaram os combates da Revolução Americana?',o:['1775', '1607', '1763', '1783'],a:0,f:'Os combates começaram em 1775, em Lexington e Concord.'},
+{q:'No contexto da colonização inglesa na América, em que ano começaram os combates da Revolução Americana?',o:['1775', '1607', '1763', '1783'],a:0,f:'Os combates começaram em 1775, em Lexington e Concord.'},
+{q:'Quem foi comandante do Exército Continental?',o:['George Washington', 'Thomas Jefferson', 'Benjamin Franklin', 'James Oglethorpe'],a:0,f:'George Washington comandou o Exército Continental durante a guerra.'},
+{q:'Assinale a alternativa correta: quem foi comandante do Exército Continental?',o:['George Washington', 'Thomas Jefferson', 'Benjamin Franklin', 'James Oglethorpe'],a:0,f:'George Washington comandou o Exército Continental durante a guerra.'},
+{q:'No contexto da colonização inglesa na América, quem foi comandante do Exército Continental?',o:['George Washington', 'Thomas Jefferson', 'Benjamin Franklin', 'James Oglethorpe'],a:0,f:'George Washington comandou o Exército Continental durante a guerra.'},
+{q:'Quem redigiu a maior parte da Declaração de Independência?',o:['Thomas Jefferson', 'George Washington', 'John Smith', 'William Penn'],a:0,f:'Thomas Jefferson foi o principal redator do documento de 1776.'},
+{q:'Assinale a alternativa correta: quem redigiu a maior parte da Declaração de Independência?',o:['Thomas Jefferson', 'George Washington', 'John Smith', 'William Penn'],a:0,f:'Thomas Jefferson foi o principal redator do documento de 1776.'},
+{q:'No contexto da colonização inglesa na América, quem redigiu a maior parte da Declaração de Independência?',o:['Thomas Jefferson', 'George Washington', 'John Smith', 'William Penn'],a:0,f:'Thomas Jefferson foi o principal redator do documento de 1776.'},
+{q:'Em que data foi aprovada a Declaração de Independência?',o:['4 de julho de 1776', '1º de janeiro de 1775', '17 de setembro de 1787', '3 de setembro de 1783'],a:0,f:'O Congresso aprovou a Declaração em 4 de julho de 1776.'},
+{q:'Assinale a alternativa correta: em que data foi aprovada a Declaração de Independência?',o:['4 de julho de 1776', '1º de janeiro de 1775', '17 de setembro de 1787', '3 de setembro de 1783'],a:0,f:'O Congresso aprovou a Declaração em 4 de julho de 1776.'},
+{q:'No contexto da colonização inglesa na América, em que data foi aprovada a Declaração de Independência?',o:['4 de julho de 1776', '1º de janeiro de 1775', '17 de setembro de 1787', '3 de setembro de 1783'],a:0,f:'O Congresso aprovou a Declaração em 4 de julho de 1776.'},
+{q:'Qual ideia política aparece na Declaração de Independência?',o:['Direitos naturais e consentimento dos governados', 'Poder absoluto hereditário', 'Proibição de assembleias', 'Governo sem leis'],a:0,f:'O texto defende direitos naturais e que o governo deriva seu poder do consentimento dos governados.'},
+{q:'Assinale a alternativa correta: qual ideia política aparece na Declaração de Independência?',o:['Direitos naturais e consentimento dos governados', 'Poder absoluto hereditário', 'Proibição de assembleias', 'Governo sem leis'],a:0,f:'O texto defende direitos naturais e que o governo deriva seu poder do consentimento dos governados.'},
+{q:'No contexto da colonização inglesa na América, qual ideia política aparece na Declaração de Independência?',o:['Direitos naturais e consentimento dos governados', 'Poder absoluto hereditário', 'Proibição de assembleias', 'Governo sem leis'],a:0,f:'O texto defende direitos naturais e que o governo deriva seu poder do consentimento dos governados.'},
+{q:'Qual país apoiou militarmente os colonos contra a Grã-Bretanha?',o:['França', 'Portugal', 'Rússia apenas', 'Suécia'],a:0,f:'A França forneceu apoio militar, naval e financeiro aos revolucionários americanos.'},
+{q:'Assinale a alternativa correta: qual país apoiou militarmente os colonos contra a Grã-Bretanha?',o:['França', 'Portugal', 'Rússia apenas', 'Suécia'],a:0,f:'A França forneceu apoio militar, naval e financeiro aos revolucionários americanos.'},
+{q:'No contexto da colonização inglesa na América, qual país apoiou militarmente os colonos contra a Grã-Bretanha?',o:['França', 'Portugal', 'Rússia apenas', 'Suécia'],a:0,f:'A França forneceu apoio militar, naval e financeiro aos revolucionários americanos.'},
+{q:'Qual batalha de 1781 foi decisiva para a rendição britânica?',o:['Yorktown', 'Bunker Hill', 'Lexington', 'Quebec'],a:0,f:'A rendição britânica em Yorktown, em 1781, praticamente decidiu a guerra.'},
+{q:'Assinale a alternativa correta: qual batalha de 1781 foi decisiva para a rendição britânica?',o:['Yorktown', 'Bunker Hill', 'Lexington', 'Quebec'],a:0,f:'A rendição britânica em Yorktown, em 1781, praticamente decidiu a guerra.'},
+{q:'No contexto da colonização inglesa na América, qual batalha de 1781 foi decisiva para a rendição britânica?',o:['Yorktown', 'Bunker Hill', 'Lexington', 'Quebec'],a:0,f:'A rendição britânica em Yorktown, em 1781, praticamente decidiu a guerra.'},
+{q:'Qual tratado reconheceu a independência dos Estados Unidos?',o:['Tratado de Paris de 1783', 'Tratado de Utrecht de 1713', 'Tratado de Versalhes de 1919', 'Pacto do Mayflower'],a:0,f:'O Tratado de Paris de 1783 reconheceu a independência dos Estados Unidos.'},
+{q:'Assinale a alternativa correta: qual tratado reconheceu a independência dos Estados Unidos?',o:['Tratado de Paris de 1783', 'Tratado de Utrecht de 1713', 'Tratado de Versalhes de 1919', 'Pacto do Mayflower'],a:0,f:'O Tratado de Paris de 1783 reconheceu a independência dos Estados Unidos.'},
+{q:'No contexto da colonização inglesa na América, qual tratado reconheceu a independência dos Estados Unidos?',o:['Tratado de Paris de 1783', 'Tratado de Utrecht de 1713', 'Tratado de Versalhes de 1919', 'Pacto do Mayflower'],a:0,f:'O Tratado de Paris de 1783 reconheceu a independência dos Estados Unidos.'},
+{q:'Em que ano foi ratificada a Constituição dos Estados Unidos?',o:['1788', '1776', '1783', '1798'],a:0,f:'A Constituição entrou em vigor após a ratificação necessária em 1788.'},
+{q:'Assinale a alternativa correta: em que ano foi ratificada a Constituição dos Estados Unidos?',o:['1788', '1776', '1783', '1798'],a:0,f:'A Constituição entrou em vigor após a ratificação necessária em 1788.'},
+{q:'No contexto da colonização inglesa na América, em que ano foi ratificada a Constituição dos Estados Unidos?',o:['1788', '1776', '1783', '1798'],a:0,f:'A Constituição entrou em vigor após a ratificação necessária em 1788.'},
+{q:'Qual foi o primeiro presidente dos Estados Unidos?',o:['George Washington', 'Thomas Jefferson', 'John Adams', 'Benjamin Franklin'],a:0,f:'George Washington assumiu a presidência em 1789.'},
+{q:'Assinale a alternativa correta: qual foi o primeiro presidente dos Estados Unidos?',o:['George Washington', 'Thomas Jefferson', 'John Adams', 'Benjamin Franklin'],a:0,f:'George Washington assumiu a presidência em 1789.'},
+{q:'No contexto da colonização inglesa na América, qual foi o primeiro presidente dos Estados Unidos?',o:['George Washington', 'Thomas Jefferson', 'John Adams', 'Benjamin Franklin'],a:0,f:'George Washington assumiu a presidência em 1789.'},
+{q:'Qual era a função dos governos coloniais locais?',o:['Administrar assuntos internos da colônia', 'Comandar a monarquia francesa', 'Controlar toda a Europa', 'Substituir o Parlamento britânico'],a:0,f:'As colônias possuíam instituições locais, embora submetidas à autoridade britânica.'},
+{q:'Assinale a alternativa correta: qual era a função dos governos coloniais locais?',o:['Administrar assuntos internos da colônia', 'Comandar a monarquia francesa', 'Controlar toda a Europa', 'Substituir o Parlamento britânico'],a:0,f:'As colônias possuíam instituições locais, embora submetidas à autoridade britânica.'},
+{q:'No contexto da colonização inglesa na América, qual era a função dos governos coloniais locais?',o:['Administrar assuntos internos da colônia', 'Comandar a monarquia francesa', 'Controlar toda a Europa', 'Substituir o Parlamento britânico'],a:0,f:'As colônias possuíam instituições locais, embora submetidas à autoridade britânica.'},
+{q:'Qual região colonial tinha forte presença de portos e comércio?',o:['Nova Inglaterra', 'Interior do Canadá', 'Caribe espanhol', 'Oeste da Virgínia apenas'],a:0,f:'Os portos da Nova Inglaterra eram importantes para pesca, comércio e construção naval.'},
+{q:'Assinale a alternativa correta: qual região colonial tinha forte presença de portos e comércio?',o:['Nova Inglaterra', 'Interior do Canadá', 'Caribe espanhol', 'Oeste da Virgínia apenas'],a:0,f:'Os portos da Nova Inglaterra eram importantes para pesca, comércio e construção naval.'},
+{q:'No contexto da colonização inglesa na América, qual região colonial tinha forte presença de portos e comércio?',o:['Nova Inglaterra', 'Interior do Canadá', 'Caribe espanhol', 'Oeste da Virgínia apenas'],a:0,f:'Os portos da Nova Inglaterra eram importantes para pesca, comércio e construção naval.'},
+{q:'Qual cidade era um importante porto da Nova Inglaterra?',o:['Boston', 'Savannah', 'Jamestown', 'Quebec'],a:0,f:'Boston foi um dos principais centros comerciais e políticos da Nova Inglaterra.'},
+{q:'Assinale a alternativa correta: qual cidade era um importante porto da Nova Inglaterra?',o:['Boston', 'Savannah', 'Jamestown', 'Quebec'],a:0,f:'Boston foi um dos principais centros comerciais e políticos da Nova Inglaterra.'},
+{q:'No contexto da colonização inglesa na América, qual cidade era um importante porto da Nova Inglaterra?',o:['Boston', 'Savannah', 'Jamestown', 'Quebec'],a:0,f:'Boston foi um dos principais centros comerciais e políticos da Nova Inglaterra.'},
+{q:'Qual cultivo foi muito importante na Carolina do Sul colonial?',o:['Arroz', 'Café', 'Borracha', 'Batata'],a:0,f:'O arroz foi uma cultura de exportação importante nas áreas pantanosas da Carolina do Sul.'},
+{q:'Assinale a alternativa correta: qual cultivo foi muito importante na Carolina do Sul colonial?',o:['Arroz', 'Café', 'Borracha', 'Batata'],a:0,f:'O arroz foi uma cultura de exportação importante nas áreas pantanosas da Carolina do Sul.'},
+{q:'No contexto da colonização inglesa na América, qual cultivo foi muito importante na Carolina do Sul colonial?',o:['Arroz', 'Café', 'Borracha', 'Batata'],a:0,f:'O arroz foi uma cultura de exportação importante nas áreas pantanosas da Carolina do Sul.'},
+{q:'Qual cultivo foi importante na Carolina do Norte colonial?',o:['Tabaco', 'Cacau', 'Algodão industrial moderno', 'Chá'],a:0,f:'O tabaco foi uma das principais culturas comerciais da Carolina do Norte.'},
+{q:'Assinale a alternativa correta: qual cultivo foi importante na Carolina do Norte colonial?',o:['Tabaco', 'Cacau', 'Algodão industrial moderno', 'Chá'],a:0,f:'O tabaco foi uma das principais culturas comerciais da Carolina do Norte.'},
+{q:'No contexto da colonização inglesa na América, qual cultivo foi importante na Carolina do Norte colonial?',o:['Tabaco', 'Cacau', 'Algodão industrial moderno', 'Chá'],a:0,f:'O tabaco foi uma das principais culturas comerciais da Carolina do Norte.'},
+{q:'Qual era uma característica das colônias centrais?',o:['Diversidade religiosa e agricultura comercial', 'Ausência total de cidades', 'Economia exclusivamente açucareira', 'Proibição de imigração'],a:0,f:'As colônias centrais reuniam populações diversas e produziam cereais para o comércio.'},
+{q:'Assinale a alternativa correta: qual era uma característica das colônias centrais?',o:['Diversidade religiosa e agricultura comercial', 'Ausência total de cidades', 'Economia exclusivamente açucareira', 'Proibição de imigração'],a:0,f:'As colônias centrais reuniam populações diversas e produziam cereais para o comércio.'},
+{q:'No contexto da colonização inglesa na América, qual era uma característica das colônias centrais?',o:['Diversidade religiosa e agricultura comercial', 'Ausência total de cidades', 'Economia exclusivamente açucareira', 'Proibição de imigração'],a:0,f:'As colônias centrais reuniam populações diversas e produziam cereais para o comércio.'},
+{q:'Por que a região da Pensilvânia recebeu o apelido de celeiro?',o:['Produzia muitos cereais', 'Produzia todo o açúcar inglês', 'Era o maior centro de mineração de ouro', 'Criava todos os navios da Inglaterra'],a:0,f:'A produção de trigo e outros grãos tornou a região importante no abastecimento.'},
+{q:'Assinale a alternativa correta: por que a região da Pensilvânia recebeu o apelido de celeiro?',o:['Produzia muitos cereais', 'Produzia todo o açúcar inglês', 'Era o maior centro de mineração de ouro', 'Criava todos os navios da Inglaterra'],a:0,f:'A produção de trigo e outros grãos tornou a região importante no abastecimento.'},
+{q:'No contexto da colonização inglesa na América, por que a região da Pensilvânia recebeu o apelido de celeiro?',o:['Produzia muitos cereais', 'Produzia todo o açúcar inglês', 'Era o maior centro de mineração de ouro', 'Criava todos os navios da Inglaterra'],a:0,f:'A produção de trigo e outros grãos tornou a região importante no abastecimento.'},
+{q:'Qual era uma consequência do crescimento dos portos coloniais?',o:['Expansão das redes de comércio e circulação de ideias', 'Desaparecimento da navegação', 'Fim da urbanização', 'Isolamento completo das colônias'],a:0,f:'Portos conectavam as colônias ao Atlântico e favoreciam a circulação de mercadorias e ideias.'},
+{q:'Assinale a alternativa correta: qual era uma consequência do crescimento dos portos coloniais?',o:['Expansão das redes de comércio e circulação de ideias', 'Desaparecimento da navegação', 'Fim da urbanização', 'Isolamento completo das colônias'],a:0,f:'Portos conectavam as colônias ao Atlântico e favoreciam a circulação de mercadorias e ideias.'},
+{q:'No contexto da colonização inglesa na América, qual era uma consequência do crescimento dos portos coloniais?',o:['Expansão das redes de comércio e circulação de ideias', 'Desaparecimento da navegação', 'Fim da urbanização', 'Isolamento completo das colônias'],a:0,f:'Portos conectavam as colônias ao Atlântico e favoreciam a circulação de mercadorias e ideias.'},
+{q:'Quem eram os povos que já habitavam a América do Norte antes da colonização inglesa?',o:['Diversos povos indígenas', 'Apenas povos europeus', 'Somente africanos', 'Povos vindos da Austrália no século XVIII'],a:0,f:'A América do Norte era habitada por numerosos povos indígenas, com sociedades e culturas diversas.'},
+{q:'Assinale a alternativa correta: quem eram os povos que já habitavam a América do Norte antes da colonização inglesa?',o:['Diversos povos indígenas', 'Apenas povos europeus', 'Somente africanos', 'Povos vindos da Austrália no século XVIII'],a:0,f:'A América do Norte era habitada por numerosos povos indígenas, com sociedades e culturas diversas.'},
+{q:'No contexto da colonização inglesa na América, quem eram os povos que já habitavam a América do Norte antes da colonização inglesa?',o:['Diversos povos indígenas', 'Apenas povos europeus', 'Somente africanos', 'Povos vindos da Austrália no século XVIII'],a:0,f:'A América do Norte era habitada por numerosos povos indígenas, com sociedades e culturas diversas.'},
+{q:'Qual foi um efeito da expansão colonial sobre muitos povos indígenas?',o:['Perda de terras e conflitos', 'Controle indígena de toda a Inglaterra', 'Fim de todas as doenças', 'Desaparecimento das fronteiras europeias'],a:0,f:'A expansão europeia provocou deslocamentos, guerras e perda de territórios indígenas.'},
+{q:'Assinale a alternativa correta: qual foi um efeito da expansão colonial sobre muitos povos indígenas?',o:['Perda de terras e conflitos', 'Controle indígena de toda a Inglaterra', 'Fim de todas as doenças', 'Desaparecimento das fronteiras europeias'],a:0,f:'A expansão europeia provocou deslocamentos, guerras e perda de territórios indígenas.'},
+{q:'No contexto da colonização inglesa na América, qual foi um efeito da expansão colonial sobre muitos povos indígenas?',o:['Perda de terras e conflitos', 'Controle indígena de toda a Inglaterra', 'Fim de todas as doenças', 'Desaparecimento das fronteiras europeias'],a:0,f:'A expansão europeia provocou deslocamentos, guerras e perda de territórios indígenas.'},
+{q:'Qual oceano os colonos atravessavam para chegar da Europa à América?',o:['Oceano Atlântico', 'Oceano Índico', 'Oceano Pacífico', 'Oceano Ártico'],a:0,f:'As rotas entre a Inglaterra e a América do Norte cruzavam o Atlântico.'},
+{q:'Assinale a alternativa correta: qual oceano os colonos atravessavam para chegar da Europa à América?',o:['Oceano Atlântico', 'Oceano Índico', 'Oceano Pacífico', 'Oceano Ártico'],a:0,f:'As rotas entre a Inglaterra e a América do Norte cruzavam o Atlântico.'},
+{q:'No contexto da colonização inglesa na América, qual oceano os colonos atravessavam para chegar da Europa à América?',o:['Oceano Atlântico', 'Oceano Índico', 'Oceano Pacífico', 'Oceano Ártico'],a:0,f:'As rotas entre a Inglaterra e a América do Norte cruzavam o Atlântico.'},
+{q:'Qual era a relação entre as colônias e a Coroa inglesa antes da independência?',o:['Eram territórios sob soberania britânica', 'Eram países independentes aliados', 'Eram províncias da França', 'Eram territórios governados pela Espanha'],a:0,f:'As colônias estavam submetidas à soberania britânica, ainda que tivessem instituições locais.'},
+{q:'Assinale a alternativa correta: qual era a relação entre as colônias e a Coroa inglesa antes da independência?',o:['Eram territórios sob soberania britânica', 'Eram países independentes aliados', 'Eram províncias da França', 'Eram territórios governados pela Espanha'],a:0,f:'As colônias estavam submetidas à soberania britânica, ainda que tivessem instituições locais.'},
+{q:'No contexto da colonização inglesa na América, qual era a relação entre as colônias e a Coroa inglesa antes da independência?',o:['Eram territórios sob soberania britânica', 'Eram países independentes aliados', 'Eram províncias da França', 'Eram territórios governados pela Espanha'],a:0,f:'As colônias estavam submetidas à soberania britânica, ainda que tivessem instituições locais.'},
+{q:'Qual foi uma causa de descontentamento dos colonos na década de 1760?',o:['Novos impostos e maior controle imperial', 'A proibição de qualquer cultivo', 'A retirada de todos os soldados britânicos', 'O fim do comércio atlântico'],a:0,f:'As medidas fiscais e administrativas após 1763 ampliaram o conflito entre colônias e metrópole.'},
+{q:'Assinale a alternativa correta: qual foi uma causa de descontentamento dos colonos na década de 1760?',o:['Novos impostos e maior controle imperial', 'A proibição de qualquer cultivo', 'A retirada de todos os soldados britânicos', 'O fim do comércio atlântico'],a:0,f:'As medidas fiscais e administrativas após 1763 ampliaram o conflito entre colônias e metrópole.'},
+{q:'No contexto da colonização inglesa na América, qual foi uma causa de descontentamento dos colonos na década de 1760?',o:['Novos impostos e maior controle imperial', 'A proibição de qualquer cultivo', 'A retirada de todos os soldados britânicos', 'O fim do comércio atlântico'],a:0,f:'As medidas fiscais e administrativas após 1763 ampliaram o conflito entre colônias e metrópole.'},
+{q:'O que significa dizer que as colônias tinham assembleias locais?',o:['Parte dos colonos participava da elaboração de leis locais', 'Todos os habitantes tinham voto igual', 'A Inglaterra não tinha governo', 'As assembleias comandavam a França'],a:0,f:'As assembleias coloniais legislavam em assuntos locais, com participação política restrita.'},
+{q:'Assinale a alternativa correta: o que significa dizer que as colônias tinham assembleias locais?',o:['Parte dos colonos participava da elaboração de leis locais', 'Todos os habitantes tinham voto igual', 'A Inglaterra não tinha governo', 'As assembleias comandavam a França'],a:0,f:'As assembleias coloniais legislavam em assuntos locais, com participação política restrita.'},
+{q:'No contexto da colonização inglesa na América, o que significa dizer que as colônias tinham assembleias locais?',o:['Parte dos colonos participava da elaboração de leis locais', 'Todos os habitantes tinham voto igual', 'A Inglaterra não tinha governo', 'As assembleias comandavam a França'],a:0,f:'As assembleias coloniais legislavam em assuntos locais, com participação política restrita.'},
+{q:'Qual foi a importância histórica de 1776 para as Treze Colônias?',o:['A declaração de independência', 'A fundação de Jamestown', 'A tomada de Nova Amsterdã', 'O Tratado de Paris'],a:0,f:'Em 1776, as colônias declararam sua independência da Grã-Bretanha.'},
+{q:'Assinale a alternativa correta: qual foi a importância histórica de 1776 para as Treze Colônias?',o:['A declaração de independência', 'A fundação de Jamestown', 'A tomada de Nova Amsterdã', 'O Tratado de Paris'],a:0,f:'Em 1776, as colônias declararam sua independência da Grã-Bretanha.'},
+{q:'No contexto da colonização inglesa na América, qual foi a importância histórica de 1776 para as Treze Colônias?',o:['A declaração de independência', 'A fundação de Jamestown', 'A tomada de Nova Amsterdã', 'O Tratado de Paris'],a:0,f:'Em 1776, as colônias declararam sua independência da Grã-Bretanha.'},
+{q:'Qual foi a importância de 1783 para os Estados Unidos?',o:['A Grã-Bretanha reconheceu a independência', 'Foi fundada Jamestown', 'Foi aprovada a Lei do Selo', 'Começou a Festa do Chá'],a:0,f:'O Tratado de Paris de 1783 reconheceu formalmente a independência americana.'},
+{q:'Assinale a alternativa correta: qual foi a importância de 1783 para os Estados Unidos?',o:['A Grã-Bretanha reconheceu a independência', 'Foi fundada Jamestown', 'Foi aprovada a Lei do Selo', 'Começou a Festa do Chá'],a:0,f:'O Tratado de Paris de 1783 reconheceu formalmente a independência americana.'},
+{q:'No contexto da colonização inglesa na América, qual foi a importância de 1783 para os Estados Unidos?',o:['A Grã-Bretanha reconheceu a independência', 'Foi fundada Jamestown', 'Foi aprovada a Lei do Selo', 'Começou a Festa do Chá'],a:0,f:'O Tratado de Paris de 1783 reconheceu formalmente a independência americana.'}];
+const QPOOL=QFACTS;
+let playerQuestions=[];
+function loadPlayerQuestions(){
+ const key="rotaPerguntas_"+(nk||"visitante");
+ try{const old=JSON.parse(localStorage.getItem(key));if(Array.isArray(old)&&old.length>=N&&old.every(x=>Number.isInteger(x)&&x>=0&&x<QPOOL.length)){playerQuestions=old.map(x=>{const q=Object.assign({},QPOOL[x],{o:QPOOL[x].o.slice()});const right=q.o[q.a];q.o=shuffle(q.o);q.a=q.o.indexOf(right);return q});return}}catch(e){}
+ const ids=shuffle(QPOOL.map((_,k)=>k));playerQuestions=ids.slice(0,N).map(k=>{const q=Object.assign({},QPOOL[k],{o:QPOOL[k].o.slice()});const right=q.o[q.a];q.o=shuffle(q.o);q.a=q.o.indexOf(right);return q});
+ try{localStorage.setItem(key,JSON.stringify(ids.slice(0,N)))}catch(e){}
+}
+
+const MS=[['Recolha 3 cartas de navegação',3],['Recolha 3 sacos de mantimentos',3],['Colha 4 folhas de tabaco',4],['Entregue 3 cartas aos representantes',3],['Acenda 3 lanternas no porto',3],['Recolha 3 barris de mercadoria',3],['Recolha 4 caixas de açúcar',4],['Encontre 3 moedas de prata',3],['Recolha 3 sementes para plantar',3],['Recolha 3 bandeiras perdidas',3],['Recolha 3 panfletos de protesto',3],['Recolha 3 caixas de chá',3],['Encontre 3 documentos antigos',3],['Recolha 3 estrelas da liberdade',3]];
+const PP=[['rei','ma'],['co','cf'],['co','cf'],['pe','pf'],['me','co'],['me','co'],['so'],['me','ca'],['ca','co'],['me','cf'],['ca','co']];
+let i=0,s=[],w=0,h=false,p=0,items=[],cur=0,tx=0,cx=0,landed=false,lt=0,jt=-1e9,st=-1e9;
+let CM=0,camYaw=0,camPitch=0,travel=null;
+let jumpF=()=>{},jh=0,jv=0,jmp=false,bf=false,tod=8,tm=0,tRun=0,PZ=true,mfire=false,ammo=6,AM=6,reloading=false,rt=0,reloadF=()=>{},sfx=()=>{},started=false,mOn=false,gmOn=false;
+let FT=0,FPSCAP=30,FC=0,FS=0,FPSEL=null;let errs=[],rv=0,cd=null,mcn=0,mt=0,walk=null,setNick=()=>{},spawnT=()=>false,spawnG=()=>{},fireF=()=>{},HP=3,fcd=0,mv={x:0,z:0};
+let setStop=()=>{},cheer=()=>{},fail=()=>{};
+try{const d=JSON.parse(localStorage.getItem('rotaColonial14'));if(d&&d.i>=0&&d.i<=N){i=d.i;s=d.s||[];errs=d.e||[];tm=d.t||0}}catch(e){}
+try{
+if(!window.THREE)throw 0;
+const R=new THREE.WebGLRenderer({antialias:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,500),world=new THREE.Group(),MM={};
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;V.appendChild(R.domElement);
+sc.background=new THREE.Color(0x9bc9df);sc.fog=new THREE.Fog(0xb8d5d8,95,260);
+const sun=new THREE.DirectionalLight(0xffe7c0,1.05);sun.position.set(-35,55,28);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-60;sun.shadow.camera.right=60;sun.shadow.camera.top=60;sun.shadow.camera.bottom=-60;sun.shadow.camera.far=260;
+const hemi=new THREE.HemisphereLight(0xd9efff,0x536b43,1.05);sc.add(world,sun,sun.target,hemi);
+const mat=c=>MM[c]||(MM[c]=new THREE.MeshStandardMaterial({color:c,roughness:.82}));
+const P=(geo,c,x,y,z,G)=>{const o=new THREE.Mesh(geo,mat(c));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;G.add(o);return o};
+const CY=(a,b,hh,n)=>new THREE.CylinderGeometry(a,b,hh,n||8),BX=(a,b,c)=>new THREE.BoxGeometry(a,b,c),CO=(r,hh)=>new THREE.ConeGeometry(r,hh,8),SP=r=>new THREE.SphereGeometry(r,12,10);
+const whoOld=(G,x,z,k)=>{const o=T[k],u=new THREE.Group(),hc=o.hc,L=(dx,y,geo,c)=>P(geo,c,dx,y,0,u);u.position.set(x,0,z);u.scale.setScalar(1.6);G.add(u);
+L(-.14,.35,CY(.13,.13,.7),o.l);L(.14,.35,CY(.13,.13,.7),o.l);
+if(o.skirt)L(0,.45,CO(.45,.9),o.s||o.b);
+L(0,1,BX(.6,.7,.4),o.b);L(-.45,1,BX(.16,.6,.16),o.b);L(.45,1,BX(.16,.6,.16),o.b);L(0,1.6,SP(.25),0xf1c27d);
+if(o.col)L(0,1.3,CY(.2,.24,.12,10),0xffffff);
+if(o.cap)L(0,1.7,SP(.27),0xffffff);
+if(o.apron)P(BX(.5,.7,.05),0xffffff,0,.95,.22,u);
+if(o.belt)P(BX(.12,.9,.05),0xffffff,0,1,.22,u).rotation.z=.5;
+if(o.sash)P(BX(.7,.1,.05),0xc8102e,0,1.05,.22,u).rotation.z=-.6;
+const H=o.hat;
+if(H==='w'){L(0,1.8,CY(.5,.5,.06,16),hc);L(0,1.95,CY(.26,.26,.26,12),hc)}
+if(H==='c')L(0,1.84,CY(.27,.27,.18,12),hc);
+if(H==='t'){L(0,1.9,BX(.95,.1,.4),hc);L(0,2.05,BX(.5,.25,.35),hc)}
+if(H==='g')L(0,1.62,SP(.3),0xf4f4f4);
+if(H==='k'){L(0,1.9,CY(.28,.3,.18,12),0xf2c200);[-.2,0,.2].forEach(dx=>L(dx,2.12,CO(.06,.2,6),0xf2c200))}
+return u};
+const ship=new THREE.Group();ship.scale.setScalar(1.65);sc.add(ship);
+// Casco curvo em camadas, convés, balaustrada e mastros
+P(BX(6.8,.65,2.6),0x70401f,0,.05,0,ship);P(CO(1.35,1.9),0x70401f,3.45,.05,0,ship).rotation.z=-Math.PI/2;P(CO(1.35,1.9),0x70401f,-3.45,.05,0,ship).rotation.z=Math.PI/2;
+P(BX(5.9,.18,2.35),0x9a6738,0,.48,0,ship);P(BX(2.2,.55,2.3),0x81502b,-2.1,.82,0,ship);P(BX(1.8,.45,2.2),0x81502b,2.25,.72,0,ship);
+for(let x=-2.8;x<=2.81;x+=.55){P(BX(.08,.55,.08),0x4d2b17,x,.78,1.12,ship);P(BX(.08,.55,.08),0x4d2b17,x,.78,-1.12,ship)}
+P(BX(5.8,.08,.12),0xb78955,0,1.08,1.12,ship);P(BX(5.8,.08,.12),0xb78955,0,1.08,-1.12,ship);
+const mast=(x,h)=>{P(CY(.09,.12,h,8),0x4b2b16,x,h/2+1,0,ship);const sail=P(BX(1.8,h*.56,.07),0xf4e9ce,x,h*.62+1,.12,ship);sail.material= new THREE.MeshStandardMaterial({color:0xf4e9ce,roughness:1,side:THREE.DoubleSide});P(CY(.035,.035,2.2,6),0x4b2b16,x,h*.48+1,0,ship)};
+mast(-1.65,5.1);mast(.45,6.2);mast(2.05,4.2);
+P(BX(.12,.12,1.8),0x4b2b16,.45,7.25,0,ship);P(BX(1.15,.68,.06),0xc8102e,.9,7.05,0,ship);
+// cordame simplificado
+for(const x of [-1.65,.45,2.05]){const rope=P(BX(.025,5.2,.025),0x6b5137,x+.75,3.4,.25,ship);rope.rotation.z=-.24}
+const cv=document.createElement('canvas');cv.width=cv.height=256;const g2=cv.getContext('2d');const grad=g2.createLinearGradient(0,0,256,256);grad.addColorStop(0,'#14546b');grad.addColorStop(.5,'#247f91');grad.addColorStop(1,'#3b9ca2');g2.fillStyle=grad;g2.fillRect(0,0,256,256);for(let q=0;q<90;q++){g2.strokeStyle='rgba(220,248,245,'+(0.08+Math.random()*.18)+')';g2.lineWidth=1+Math.random()*2;g2.beginPath();let y=Math.random()*256;g2.moveTo(0,y);g2.bezierCurveTo(65,y-9,130,y+9,256,y-3);g2.stroke()}
+const seaTex=new THREE.CanvasTexture(cv);seaTex.wrapS=seaTex.wrapT=THREE.RepeatWrapping;seaTex.repeat.set(38,18);
+const seaMat=new THREE.MeshPhongMaterial({map:seaTex,color:0x9bd3d2,specular:0x9de7ed,shininess:65});const sea=new THREE.Mesh(new THREE.PlaneGeometry(900,400,110,56),seaMat);sea.rotation.x=-Math.PI/2;sea.position.set(300,-.65,-100);sea.receiveShadow=true;sc.add(sea);
+// ===== SHADERS =====
+const GU={uTime:{value:0}},FU={uTime:{value:0},uL:{value:1}};let clkT=0;
+// Céu: degradê, sol, lua, estrelas e nuvens
+const SKU={uTop:{value:new THREE.Color(0x3d8fdc)},uHor:{value:new THREE.Color(0xbfe0f2)},uSun:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color(1,.9,.7)},uNight:{value:0},uTime:{value:0}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(400,32,16),new THREE.ShaderMaterial({uniforms:SKU,side:THREE.BackSide,depthWrite:false,fog:false,
+vertexShader:`varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform vec3 uTop,uHor,uSun,uSunCol;uniform float uNight,uTime;varying vec3 vD;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+void main(){vec3 d=normalize(vD);float y=max(d.y,0.);vec3 col=mix(uHor,uTop,pow(y,.55));
+float sd=max(dot(d,uSun),0.);col+=uSunCol*(pow(sd,48.)*.7+pow(sd,5.)*.16)*(1.-uNight*.85);
+col=mix(col,vec3(1.,.96,.82)*1.4,smoothstep(.9991,.9995,dot(d,uSun))*(1.-uNight));
+col=mix(col,vec3(.9,.93,1.),smoothstep(.9990,.9994,dot(d,-uSun))*uNight);
+if(d.y>0.){vec2 sp=d.xz/(d.y+.25)*70.;float s=h2(floor(sp));vec2 f=fract(sp)-.5;float st=step(.982,s)*smoothstep(.3,.0,length(f))*(.55+.45*sin(uTime*2.+s*60.));col+=vec3(st)*uNight*smoothstep(0.,.15,d.y);}
+if(d.y>.02){vec2 cp=d.xz/(d.y+.2)*1.5+vec2(uTime*.012,uTime*.004);float c=nz(cp)*.55+nz(cp*2.1)*.3+nz(cp*4.3)*.15;c=smoothstep(.52,.85,c);vec3 cc=mix(uSunCol*.45+vec3(.62),vec3(.1,.12,.2),uNight);col=mix(col,cc,c*.85*smoothstep(.02,.22,d.y));}
+gl_FragColor=vec4(col,1.);}`}));
+sky.renderOrder=-10;sky.frustumCulled=false;sc.add(sky);
+// Espuma animada na costa
+const foamMat=new THREE.ShaderMaterial({uniforms:FU,transparent:true,depthWrite:false,
+vertexShader:`varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform float uTime,uL;varying vec2 vP;void main(){float r=length(vP);float a=atan(vP.y,vP.x);float wob=sin(a*7.+uTime*.6)*1.2+sin(a*13.-uTime*.9)*.7;float rr=r-wob;float band=sin(rr*1.3-uTime*1.6)*.5+.5;float edge=smoothstep(47.,37.,rr)*smoothstep(30.,35.,r);float foam=smoothstep(.55,.9,band)*edge+smoothstep(37.,34.,rr)*.5*edge;gl_FragColor=vec4(vec3(.95,.98,1.)*uL,clamp(foam*.6,0.,.75));}`});
+// Grama com vento (instancing + vertex shader injetado)
+const grassMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});
+grassMat.onBeforeCompile=sh=>{sh.uniforms.uTime=GU.uTime;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position);\n#ifdef USE_INSTANCING\nvec2 ip=vec2(instanceMatrix[3].x,instanceMatrix[3].z);\n#else\nvec2 ip=vec2(0.);\n#endif\nfloat sw=sin(uTime*2.2+ip.x*.35+ip.y*.27)*.5+sin(uTime*3.1+ip.y*.6)*.25;\ntransformed.x+=sw*.25*position.y*position.y;\ntransformed.z+=sw*.14*position.y*position.y;')};
+const bgeo=new THREE.BufferGeometry();bgeo.setAttribute('position',new THREE.Float32BufferAttribute([-.07,0,0,.07,0,0,-.05,.5,0,.05,.5,0,0,1,0],3));bgeo.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0,0,1,0],3));bgeo.setAttribute('color',new THREE.Float32BufferAttribute([.45,.5,.4,.45,.5,.4,.8,.85,.7,.8,.85,.7,1,1,.9],3));bgeo.setIndex([0,1,3,0,3,2,2,3,4,0,3,1,0,2,3,2,4,3]);
+const mkGrass=(G,k)=>{const n=k===7?1200:4500,im=new THREE.InstancedMesh(bgeo,grassMat,n),du=new THREE.Object3D(),col=new THREE.Color(),bc=new THREE.Color(C[k].g===0x7a7a7a?0x5f9a40:C[k].g);
+for(let q=0;q<n;q++){const r=Math.sqrt(Math.random())*IS*20,a=Math.random()*6.283;du.position.set(Math.cos(a)*r,.12,Math.sin(a)*r);du.rotation.set(0,Math.random()*6.283,0);du.scale.set(.8+Math.random()*.9,.7+Math.random()*1,1);du.updateMatrix();im.setMatrixAt(q,du.matrix);col.copy(bc).offsetHSL((Math.random()-.5)*.05,.05,(Math.random()-.5)*.12).multiplyScalar(1.5);im.setColorAt(q,col)}
+im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;im.frustumCulled=false;G.add(im);G.userData.gr=im};
+// Ciclo dia/noite
+const tmpC=new THREE.Color(),hz=new THREE.Color(),tp2=new THREE.Color(),SD=new THREE.Vector3(),LD=new THREE.Vector3();
+const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+const updSky=()=>{const a=(tod-6)/24*Math.PI*2,e=Math.sin(a),d=sm(-.12,.25,e),w=1-sm(0,.32,Math.abs(e));SD.set(Math.cos(a),e,.25).normalize();
+hz.setHex(0x0b1430).lerp(tmpC.setHex(0xbfe0f2),d).lerp(tmpC.setHex(0xff9a5a),w*.6);
+tp2.setHex(0x02050f).lerp(tmpC.setHex(0x3d8fdc),d).lerp(tmpC.setHex(0x34416f),w*.35);
+SKU.uHor.value.copy(hz);SKU.uTop.value.copy(tp2);SKU.uSun.value.copy(SD);SKU.uNight.value=1-d;SKU.uSunCol.value.setRGB(1,.62+.3*sm(0,.5,e),.35+.5*sm(0,.5,e));
+sc.fog.color.copy(hz);sc.background.copy(hz);
+sun.color.setHex(0x7d92ff).lerp(tmpC.setRGB(1,.82+.15*sm(0,.5,e),.62+.3*sm(0,.5,e)),d);sun.intensity=.32+.8*d;
+LD.copy(SD);if(e<0)LD.negate();LD.y=Math.max(.3,LD.y);LD.normalize();
+sun.position.set(cap.position.x+LD.x*80,LD.y*80,cap.position.z+LD.z*80);sun.target.position.copy(cap.position);
+hemi.intensity=.5+.6*d;hemi.color.setHex(0x4a5a8c).lerp(tmpC.setHex(0xd9efff),d);hemi.groundColor.setHex(0x1b2230).lerp(tmpC.setHex(0x536b43),d);
+seaMat.color.setHex(0x3a6a88).lerp(tmpC.setHex(0x9bd3d2),d);seaMat.specular.setHex(0x6070a0).lerp(tmpC.setHex(0x9de7ed),d);
+FU.uL.value=.35+.65*d;sky.position.copy(cam.position);const tt=performance.now()/1000;SKU.uTime.value=tt;GU.uTime.value=tt;FU.uTime.value=tt};
+
+const house=(G,x,z)=>{const W=4.4,H=3.4,u=new THREE.Group(),WD=0x5b3a1e;u.position.set(x,0,z);G.add(u);const b=(w,h,d,c,px,py,pz)=>P(BX(w,h,d),c,px,py,pz,u);
+b(W,H,W,0xeadcc0,0,H/2,0);b(W+.3,.3,W+.3,WD,0,H,0);
+[-1.5,0,1.5].forEach(bx=>b(.25,H-.2,.14,WD,bx,H/2,W/2+.06));
+b(.9,1.4,.14,0x4a2c14,0,.7,W/2+.08);
+[-1.2,1.2].forEach(bx=>{b(.8,.8,.14,0x2a3340,bx,2.1,W/2+.08);b(.9,.1,.16,WD,bx,2.1,W/2+.1)});
+P(new THREE.ConeGeometry(W*.75,2.4,4),0x8a5a2b,0,H+1.2,0,u).rotation.y=Math.PI/4;
+b(.6,1.5,.6,0x8a8580,1.2,H+1.3,-.8);
+// varanda, degraus, venezianas e vigas aparentes
+b(1.35,.16,.55,0x76502e,0,.12,W/2+.35);b(.14,1.15,.14,WD,-.72,.58,W/2+.48);b(.14,1.15,.14,WD,.72,.58,W/2+.48);
+[-1.5,1.5].forEach(q=>{b(.12,.85,.16,WD,q,2.1,W/2+.17);b(.85,.1,.17,WD,q,2.1,W/2+.2)});
+for(let q=0;q<5;q++)b(W+.1,.045,W+.1,0x76502e,0,H+.18+q*.035,0);
+}
+const hse=(G,x,z)=>{const W=4.4,H=3,L=6,th=.8,TM=0x4a2c14,u=new THREE.Group();u.position.set(x,0,z);G.add(u);const b=(w,h,d,c,px,py,pz,rz)=>{const o=P(BX(w,h,d),c,px,py,pz,u);if(rz)o.rotation.z=rz;return o};
+b(W,H,L,0xe6d6b4,0,H/2,0);[-2.1,2.1].forEach(q=>b(.3,H,.3,TM,q,H/2,L/2+.05));b(W+.2,.25,.3,TM,0,H,L/2+.05);b(.9,1.9,.14,0x5b3a1e,0,.95,L/2+.09);[-1.25,1.25].forEach(q=>{b(.8,.9,.14,0x8fb0b8,q,1.9,L/2+.09);b(.95,.12,.2,TM,q,1.9,L/2+.1)});
+const rr=(W/2)*Math.tan(th),sl=(W/2)/Math.cos(th)+.2;[-1,1].forEach(q=>b(sl,.3,L+.8,0x9c7a3e,q*W/4,H+rr/2,0,-q*th));b(.9,2.6,.9,0x8c4a32,.9,H+rr-.2,-1.5)};
+const SKN=[0xf1c27d,0xe0ac69,0xc68642,0xa66a3d,0xffdbac],HRC=[0x3b2a1a,0x6b4423,0x1a1a1a,0xb8860b,0x7a4a24,0xbdbdbd];
+const who=(G,x,z,k)=>{const o=T[k],hc=o.hc||0x222222,mil=(k==='cp'||k==='gu'||k==='so'),SK=mil?0xf1c27d:SKN[Math.floor(Math.random()*SKN.length)],HR=k==='cp'?0x3b2a1a:HRC[Math.floor(Math.random()*HRC.length)],fem=!!o.skirt,u=new THREE.Group(),bd=new THREE.Group(),hd=new THREE.Group(),hl=new THREE.Group(),hr=new THREE.Group(),al=new THREE.Group(),ar=new THREE.Group();
+u.position.set(x,0,z);u.scale.setScalar(1.6);G.add(u);u.add(bd);bd.add(hd,hl,hr,al,ar);
+hl.position.set(-.14,.7,0);hr.position.set(.14,.7,0);al.position.set(-.4,1.3,0);ar.position.set(.4,1.3,0);hd.position.set(0,1.42,0);
+const Q=(p,dx,y,g,c,dz)=>P(g,c,dx,y,dz||0,p),F=(p,dx,y,g,c,dz)=>{const m=Q(p,dx,y,g,c,dz);m.castShadow=false;return m};
+// pernas, meias e sapatos com fivela
+[hl,hr].forEach(p=>{Q(p,0,-.2,CY(.12,.1,.4,10),o.l);Q(p,0,-.5,CY(.095,.08,.3,10),o.l);Q(p,0,-.66,BX(.2,.12,.34),0x1f150c,.05);F(p,0,-.62,BX(.1,.05,.03),0xd4a017,.225)});
+// tronco, cintura, casaco com abas e colete
+const tr=Q(bd,0,1,CY(.27,.31,.7,16),o.b);tr.scale.z=.78;
+const wst=Q(bd,0,.66,CY(.315,.315,.1,16),0x3a2616);wst.scale.z=.78;F(bd,0,.66,BX(.1,.1,.03),0xd4a017,.25);
+if(!fem){const ct=Q(bd,0,.5,CY(.32,.44,.36,16),o.b);ct.scale.z=.8;F(bd,0,1,BX(.18,.5,.02),0xf2e8cf,.245);[.8,1,1.2].forEach(y=>F(bd,0,y,SP(.025),0xd4a017,.256))}
+if(o.belt)[.55,-.55].forEach(r=>{F(bd,0,1,BX(.09,.85,.03),0xf5f5f5,.236).rotation.z=r});
+if(o.sash){F(bd,0,1,BX(.1,.85,.03),0xc8102e,.238).rotation.z=-.6;F(bd,.2,.78,SP(.06),0xc8102e,.24)}
+if(o.col){Q(bd,0,1.38,CY(.17,.22,.1,12),0xffffff);F(bd,0,1.3,BX(.1,.16,.03),0xffffff,.2)}
+if(fem){Q(bd,0,.36,CY(.24,.55,.75,20),o.s||o.b);if(o.apron){const ap=F(bd,0,.46,BX(.4,.6,.02),0xffffff,.37);ap.rotation.x=-.39}}
+if(k==='rei'){const cp=Q(bd,0,.95,CY(.34,.46,.95,18),0x7a1020);cp.scale.z=.85;cp.position.z=-.06;const rc=F(bd,0,1.38,new THREE.TorusGeometry(.27,.1,8,18),0xf5f2ea);rc.rotation.x=Math.PI/2}
+// braços com ombro, manga, punho e mão
+const cuff=(fem||k==='co'||k==='ma'||k==='pe')?o.b:0xf2f2f2;
+[al,ar].forEach(p=>{Q(p,0,0,SP(.1),o.b);Q(p,0,-.2,CY(.085,.075,.4,10),o.b);Q(p,0,-.52,CY(.072,.065,.3,10),o.b);Q(p,0,-.7,CY(.085,.085,.07,10),cuff);Q(p,0,-.8,SP(.075),SK)});
+// pescoço e cabeça com rosto
+Q(bd,0,1.4,CY(.085,.1,.14,8),SK);
+const hh=Q(hd,0,.22,SP(.25),SK);hh.scale.set(.95,1.08,1);
+F(hd,-.235,.2,SP(.045),SK);F(hd,.235,.2,SP(.045),SK);
+[-1,1].forEach(sx=>{const e=F(hd,sx*.085,.26,SP(.05),0xffffff,.23);e.scale.z=.5;F(hd,sx*.085,.26,SP(.028),0x1a1a1a,.238);F(hd,sx*.09,.325,BX(.085,.018,.02),HR,.235);F(hd,sx*.14,.14,SP(.04),0xe8a090,.19)});
+F(hd,0,.19,SP(.04),0xd9a574,.255);F(hd,0,.1,BX(.1,.02,.02),0x8a3a3a,.222);
+// cabelo
+const H=o.hat;
+const bh=Q(hd,0,.25,SP(.265),HR,-.035);bh.scale.set(.97,1.05,.95);
+if(fem){const lh=Q(hd,0,0,SP(.24),HR,-.1);lh.scale.set(.95,1.5,.8)}
+if(o.cap){const cp=Q(hd,0,.33,SP(.27),0xffffff,-.05);cp.scale.y=.9}
+if(H==='t'||H==='g'){F(hd,0,.02,CY(.045,.035,.32,8),HR,-.27);F(hd,0,.17,BX(.07,.04,.07),0x111111,-.26)}
+// chapéus
+if(H==='w'){Q(hd,0,.55,CY(.2,.23,.36,14),hc);Q(hd,0,.37,CY(.42,.42,.04,18),hc);F(hd,0,.42,CY(.235,.235,.06,14),0x111111);F(hd,0,.43,BX(.1,.09,.03),0xd4a017,.235)}
+if(H==='c'){const cp=Q(hd,0,.44,SP(.29),hc);cp.scale.set(1,.55,1);Q(hd,0,.37,CY(.29,.3,.05,16),hc)}
+if(H==='t'){Q(hd,0,.41,CY(.48,.48,.045,3),hc);Q(hd,0,.52,CY(.23,.26,.17,14),hc);F(hd,0,.47,SP(.05),0xc8102e,.26)}
+if(H==='g'){const wg=Q(hd,0,.3,SP(.3),0xf4f4f4,-.09);wg.scale.y=.95;[-1,1].forEach(sx=>[.13,.02,-.09].forEach(y=>F(hd,sx*.27,y,SP(.075),0xf4f4f4,-.02)));F(hd,0,.05,SP(.1),0x111111,-.31)}
+if(H==='k'){Q(hd,0,.48,CY(.27,.29,.14,16),0xf2c200);for(let i=0;i<5;i++){const a=i/5*6.283;Q(hd,Math.sin(a)*.26,.62,CO(.06,.18),0xf2c200,Math.cos(a)*.26)}F(hd,0,.5,SP(.04),0xc8102e,.285)}
+if(o.gun){const gn=new THREE.Group();gn.position.set(0,-.86,.3);ar.add(gn);P(CY(.025,.025,1.3,6),0x2a2a2a,0,0,.55,gn).rotation.x=Math.PI/2;P(BX(.14,.22,.5),0x6b4423,0,.02,-.05,gn)}
+u.userData.pv={bd:bd,hd:hd,hl:hl,hr:hr,al:al,ar:ar};return u};
+const rnd=(n,f,o)=>{const n2=Math.round((n||0)*1.35);for(let q=0;q<n2;q++){const a=q*2.4+(o||0),d=(4+17*Math.sqrt(q/n2))*IS;f(Math.cos(a)*d,Math.sin(a)*d,q)}};
+const label=t=>{const c=document.createElement('canvas');c.width=640;c.height=96;const x=c.getContext('2d');x.fillStyle='rgba(12,35,64,.85)';x.fillRect(0,0,640,96);x.fillStyle='#fff';x.font='bold 44px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,320,50);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));sp.scale.set(26,3.9,1);return sp};
+const castle=G=>{const X=-14*IS;P(BX(10,7,10),0xb8b8b8,X,3.5,0,G);P(CY(1.8,1.8,9,8),0x9a9a9a,X-5.5,4.5,0,G);P(CY(1.8,1.8,9,8),0x9a9a9a,X+5.5,4.5,0,G);P(CY(.15,.15,3.5,6),0x5a4a3a,X,8.7,0,G);P(BX(3,1.6,.12),0x1d3a8a,X+1.5,9.8,0,G);P(BX(3,.3,.12),0xffffff,X+1.5,9.8,.12,G);P(BX(.3,1.6,.12),0xffffff,X+1.5,9.8,.12,G)};
+const gc=document.createElement('canvas');gc.width=gc.height=256;const gx=gc.getContext('2d');gx.fillStyle='#fff';gx.fillRect(0,0,256,256);for(let q=0;q<1800;q++){gx.fillStyle=q%3?'rgba(30,70,20,.35)':'rgba(255,255,220,.3)';gx.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*2,2)}const gTex=new THREE.CanvasTexture(gc);gTex.wrapS=gTex.wrapT=THREE.RepeatWrapping;gTex.repeat.set(5,5);
+// Modelagem procedural: costa irregular, praias, morros, árvores com copa em camadas e rochas
+const makeIsland=(G,color)=>{
+ P(CY(22*IS,25*IS,2.6,48),0xcdb67f,0,-1.2,0,G);
+ const geo=new THREE.CircleGeometry(24,72);const a=geo.attributes.position;
+ for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getY(i),ang=Math.atan2(z,x),r=Math.hypot(x,z);const wob=1.0+0.055*Math.sin(ang*5+1.1)+0.035*Math.sin(ang*9-0.7);a.setX(i,x*wob);a.setY(i,z*wob)}geo.computeVertexNormals();
+ const land=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:1,side:THREE.DoubleSide}));land.rotation.x=-Math.PI/2;land.scale.set(IS,IS,1);land.position.y=.12;land.receiveShadow=true;G.add(land);
+ const beach=new THREE.Mesh(new THREE.RingGeometry(22.7,24.5,72),new THREE.MeshStandardMaterial({color:0xe5cf9a,roughness:1,side:THREE.DoubleSide}));beach.rotation.x=-Math.PI/2;beach.scale.set(IS,IS,1);beach.position.y=.145;G.add(beach);
+ const fm=new THREE.Mesh(new THREE.RingGeometry(30,48,128,1),foamMat);fm.rotation.x=-Math.PI/2;fm.position.y=-.1;fm.renderOrder=2;G.add(fm);
+};
+const tree=(G,x,z,kind=0)=>{const h=2.5+(kind%3)*.45;P(CY(.16,.24,h,7),0x674326,x,h/2,z,G);for(let j=0;j<3;j++){const crown=P(CO(1.25-j*.18,1.8,7),[0x315f32,0x3c7138,0x527f3b][(kind+j)%3],x,h*.72+j*.72,z,G);crown.rotation.y=(kind+j)*.7;} };
+const rock=(G,x,z,scale=1)=>{const r=P(new THREE.DodecahedronGeometry(.7*scale,0),0x77766b,x,.35*scale,z,G);r.scale.set(1.25,.75,.9)};
+const isl=[],TG=[];let wT=null;
+C.forEach((v,k)=>{const G=new THREE.Group();G.position.x=k*GAP;world.add(G);isl[k]=G;
+makeIsland(G,v.g);
+
+if(v.cs)castle(G);
+rnd(v.h,(x,z)=>hse(G,x,z));rnd(16,(x,z,q)=>tree(G,x,z,q+k*2),2.1);rnd(14,(x,z,q)=>{if(Math.hypot(x,z)>17*IS)rock(G,x,z,.65+(q%3)*.15)},.9);
+rnd(v.t,(x,z,q)=>{P(CY(.22,.28,1.8,7),0x76502e,x,.9,z,G);for(let j=0;j<3;j++)P(CO(1.35,2.4,7),0x347b36,x,2.2+j*.72,z,G)},1.3);
+if(v.w)for(let q=0;q<24;q++){const a=q/24*6.283;P(BX(.7,2.8,.7),0x7b5230,Math.cos(a)*14*IS,1.4,Math.sin(a)*14*IS,G)}
+if(v.cr)for(let q=0;q<5;q++)P(BX(1.6,.3,6.4),0xb5d64a,-12+q*2.6,.15,-14,G);
+if(v.c)for(let q=0;q<2;q++)P(CY(.3,.3,2.8),0x222222,-5+q*4,.8,-6,G).rotation.z=Math.PI/2;
+rnd(v.k,(x,z)=>P(BX(1.6,1.6,1.6),0xa0703a,x,.8,z,G),.7);
+rnd(v.tw,(x,z)=>{const q=6+Math.abs(Math.sin(x*3+z))*9;P(BX(3.6,q,3.6),0x9aa5b1,x,q/2,z,G)},2);
+rnd(v.f,(x,z)=>{P(CY(.08,.08,4.4,6),0x5a4a3a,x,2.2,z,G);P(BX(1.8,1,.08),0xc8102e,x+.9,4,z,G)},3);
+rnd(v.r,(x,z)=>who(G,x,z,'so'),4);
+rnd(v.p,(x,z,q)=>who(G,x,z,PP2[k][q%PP2[k].length]),2.6);
+});
+const cap=who(world,0,0,'cp');cam.position.set(0,20,26);let nspr=null;
+setNick=t=>{if(nspr)world.remove(nspr);const c=document.createElement('canvas');c.width=512;c.height=112;const x=c.getContext('2d');x.fillStyle='rgba(60,30,12,.88)';x.beginPath();x.roundRect?x.roundRect(4,4,504,104,24):x.rect(4,4,504,104);x.fill();x.fillStyle='#f6e7bf';x.font='bold 52px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t||'Capitão',256,58);nspr=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));nspr.scale.set(9,2,1);nspr.renderOrder=9;world.add(nspr)};
+setNick(nk);
+const fpg=new THREE.Group();fpg.visible=false;sc.add(cam);cam.add(fpg);
+const fpm=(geo,c,x,y,z)=>{const m=P(geo,c,x,y,z,fpg);m.castShadow=false;m.receiveShadow=false;return m};
+const fpl=(a,b,ra,rb,c)=>{const A=new THREE.Vector3(a[0],a[1],a[2]),B=new THREE.Vector3(b[0],b[1],b[2]),L=A.distanceTo(B),m=fpm(CY(rb,ra,L,12),c,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());return m};
+{const SKf=0xf1c27d,SL=0x1e3a8a;
+fpm(CY(.022,.026,1.25,10),0x2a2a2a,.16,-.14,-.9).rotation.x=Math.PI/2;
+fpm(BX(.07,.12,.55),0x6b4423,.16,-.2,-.35);fpm(BX(.08,.2,.1),0x5a381c,.16,-.23,-.08);fpm(BX(.05,.07,.1),0x8a8a8a,.16,-.12,-.4);
+[-.62,-.95,-1.25].forEach(z=>{fpm(CY(.032,.032,.035,10),0xd4a017,.16,-.14,z).rotation.x=Math.PI/2});
+fpm(SP(.062),SKf,.17,-.2,-.42);fpm(SP(.03),SKf,.12,-.17,-.44);
+fpl([.5,-.75,.2],[.18,-.22,-.4],.085,.065,SL);fpl([.22,-.27,-.32],[.18,-.22,-.4],.078,.075,0xf4f4f4);
+fpm(SP(.06),SKf,.14,-.15,-.82);fpm(SP(.03),SKf,.11,-.12,-.8);
+fpl([-.4,-.75,.2],[.13,-.16,-.76],.08,.058,SL);fpl([.11,-.14,-.68],[.13,-.16,-.76],.07,.068,0xf4f4f4);}
+const fl=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.9}));fl.position.set(.16,-.14,-1.58);fl.visible=false;fpg.add(fl);
+const cyl=(a,b,h,n)=>new THREE.CylinderGeometry(a,b,h,n||12),bx=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
+const HG=new THREE.SphereGeometry(2.6,16,12),HM=new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}),BG=new THREE.CylinderGeometry(.45,.45,18,10,1,true),BM=new THREE.MeshBasicMaterial({color:0xfff0a0,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const IT=[
+g=>{P(cyl(.36,.36,1.3,14),0xf1e4bf,0,.4,0,g).rotation.z=Math.PI/2;P(cyl(.4,.4,.08,14),0x5a3a1e,.65,.4,0,g).rotation.z=Math.PI/2;P(cyl(.4,.4,.08,14),0x5a3a1e,-.65,.4,0,g).rotation.z=Math.PI/2;P(bx(.1,.9,.1),0xa33a2a,0,.4,.38,g)},
+g=>{P(new THREE.SphereGeometry(.6,14,10),0xc8a46a,0,.5,0,g).scale.set(1,.85,1);P(cyl(.2,.26,.3,10),0xc8a46a,0,1.05,0,g);P(cyl(.28,.28,.08,10),0x5a3a1e,0,.95,0,g)},
+g=>{[[-.3,.3],[.25,-.2],[0,.1]].forEach(([x,z])=>{P(new THREE.SphereGeometry(.35,10,8),0x5f8a2a,x,.3,z,g).scale.set(.5,.12,1)});P(cyl(.04,.04,.6,6),0x5a4a2a,0,.3,0,g)},
+g=>{P(bx(1.1,.05,.8),0xfaf3dc,0,.05,0,g);P(cyl(.12,.12,.06,12),0xa01818,0,.1,0,g);P(bx(.9,.02,.02),0x888888,0,.12,0,g)},
+g=>{P(cyl(.15,.15,.5,8),0x3a3a3a,0,.1,0,g);P(bx(.4,.6,.4),0xffd27a,0,.5,0,g);P(new THREE.ConeGeometry(.34,.3,4),0x3a3a3a,0,.95,0,g);P(new THREE.TorusGeometry(.2,.03,6,12,Math.PI),0x3a3a3a,0,1.2,0,g)},
+g=>{P(cyl(.5,.55,1.1,12),0x8b5a2b,0,.55,0,g);[.3,.8].forEach(y=>P(cyl(.56,.56,.08,12),0x3a2a1a,0,y,0,g));P(cyl(.45,.45,.05,12),0xb08050,0,1.1,0,g)},
+g=>{P(bx(1.1,.9,1.1),0x9a6a3a,0,.45,0,g);[.2,.7].forEach(y=>P(bx(1.14,.08,1.14),0x5b3a1e,0,y,0,g));for(let q=0;q<3;q++)P(new THREE.ConeGeometry(.18,.45,8),0xffffff,-.35+q*.35,1.1,0,g)},
+g=>{for(let q=0;q<3;q++)for(let r=0;r<2;r++)P(cyl(.3,.3,.08,16),0xd0d4d8,-.3+q*.3,.05+r*.1,.1*r,g)},
+g=>{P(new THREE.SphereGeometry(.45,12,10),0x8a6a3a,0,.4,0,g).scale.set(1,1.1,1);P(cyl(.18,.18,.12,10),0x5a3a1e,0,.95,0,g);for(let q=0;q<6;q++)P(new THREE.SphereGeometry(.06,6,5),0x3a2a1a,Math.cos(q)*.9,.05,Math.sin(q)*.9,g)},
+g=>{P(cyl(.06,.06,2.6,6),0x5a4a3a,0,1.3,0,g);P(bx(1.2,.8,.06),0xc8102e,.6,2.1,0,g);P(bx(1.2,.14,.07),0xffffff,.6,2.1,0,g);P(bx(.14,.8,.07),0xffffff,.6,2.1,0,g)},
+g=>{for(let q=0;q<4;q++)P(bx(1,.05,.8),0xf6f0dc,0,.05+q*.06,0,g).rotation.y=q*.12;P(bx(1.05,.05,.1),0xa33a2a,0,.3,0,g)},
+g=>{P(bx(1.2,.9,.9),0x5b3a1e,0,.45,0,g);P(bx(1.26,.14,.96),0x6b4423,0,.98,0,g);P(bx(1.22,.06,.92),0x7a7a7a,0,.6,0,g);P(bx(.3,.1,.1),0x3a3a3a,0,.6,.5,g)},
+g=>{P(cyl(.22,.22,1.1,10),0xe8dcb8,0,.35,0,g).rotation.z=Math.PI/2;P(cyl(.22,.22,1.1,10),0xe8dcb8,0,.7,0,g).rotation.z=Math.PI/2;P(bx(.1,.08,.5),0xa01818,.1,.5,0,g)},
+g=>{P(new THREE.OctahedronGeometry(.6),0xffd23f,0,.9,0,g);P(new THREE.TorusGeometry(.8,.05,6,24),0xffd23f,0,.9,0,g).rotation.x=Math.PI/2}
+];
+const GLT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+spawnT=(k,n)=>{TG.forEach(t=>t.parent&&t.parent.remove(t));TG.length=0;wT=null;const G=isl[k];if(!G)return false;for(let q=0;q<n;q++){const a=q*2.1+.7,d=(6+q*2.6)*IS,t=new THREE.Group(),it=new THREE.Group();t.position.set(Math.cos(a)*d,.5,Math.sin(a)*d);it.scale.setScalar(2.2);IT[k%IT.length](it);t.add(it);const hl=new THREE.Mesh(HG,HM);hl.position.y=1.2;t.add(hl);const bm=new THREE.Mesh(BG,BM);bm.position.y=8;t.add(bm);const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:GLT,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));gs.scale.set(9,9,1);gs.position.y=2;t.add(gs);t.userData={it:it,halo:hl,gl:gs,ph:q*1.7};G.add(t);TG.push(t)}return true};
+setStop=(k,now)=>{const from=cur;cur=k;tx=k*GAP;walk=null;clearTimeout(lt);if(now){travel=null;document.body.classList.remove('cinematic');cx=tx;landed=true}else if(from!==k){travel={from,to:k,start:performance.now(),duration:11000};document.body.classList.add('cinematic');m.style.display='none';if(typeof rz==='function')rz();landed=false}else{travel=null;landed=false;lt=setTimeout(()=>{landed=true},1600)}};
+cheer=()=>{jt=performance.now()};fail=()=>{st=performance.now()};
+function wrongAnswer(){
+ if(window._wrongTimer)return;lock();
+ const ov=document.createElement('div');ov.id='errorScreen';ov.innerHTML='<strong>VOCÊ ERROU!<br>VAI VOLTAR PARA A<br>ANTIGA COLÔNIA</strong>';document.body.appendChild(ov);
+ window._wrongTimer=setTimeout(()=>{ov.remove();window._wrongTimer=null;if(i>0){i--;rv=1;bf=false;save();show()}else{fb('Você errou. Revise a história desta colônia e tente novamente.','bad');document.getElementById('bk').hidden=true;document.querySelectorAll('#o .op').forEach(x=>x.disabled=false)}},2100);
+}
+const loop=()=>{const t=performance.now();if(FPSCAP>0&&t-FT<1000/FPSCAP-2){requestAnimationFrame(loop);return}FT=t;if(!FPSEL){FPSEL=document.createElement('div');FPSEL.style.cssText='position:fixed;left:10px;top:40px;z-index:5;font:12px monospace;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none';document.body.appendChild(FPSEL)}FC++;if(t-FS>=500){FPSEL.textContent=Math.round(FC*1000/(t-FS))+' FPS';FC=0;FS=t}const q=t/1000;PZ=!started||m.style.display==='flex'||gmOn||!bf||i>=N;if(PZ&&document.pointerLockElement)document.exitPointerLock();cx+=(tx-cx)*.035;
+sea.position.x=cx;const sx=cx,pa=sea.geometry.attributes.position,A=pa.array,NV=pa.count;if(!sea.userData.bx){sea.userData.bx=new Float32Array(NV);sea.userData.by=new Float32Array(NV);for(let n=0;n<NV;n++){sea.userData.bx[n]=A[n*3];sea.userData.by[n]=A[n*3+1]}}const BX=sea.userData.bx,BY=sea.userData.by;for(let n=0;n<NV;n++){const x=BX[n],y=BY[n];A[n*3+2]=Math.sin((x+sx)*.22+q*1.35)*.25+Math.sin(y*.31+q*.95)*.14+Math.sin((x+sx+y)*.12+q*.7)*.07}pa.needsUpdate=true;seaTex.offset.set(q*.02+sx/900*38,q*.01);
+ship.position.set(cx-1.2,Math.sin(q*2)*.25,50);ship.rotation.z=Math.sin(q*1.25)*.035;ship.rotation.x=Math.sin(q*1.8)*.025;ship.position.y=Math.sin(q*1.7)*.22-.25;
+const dj=(t-jt)/600,ds=(t-st)/500,jy=dj<1?Math.sin(dj*Math.PI)*2.5:0;const mvn=landed&&!PZ&&(mv.x||mv.z);const yc=camYaw,mx=Math.cos(yc)*mv.x+Math.sin(yc)*mv.z,mz=-Math.sin(yc)*mv.x+Math.cos(yc)*mv.z;if(mvn){const c0=cur*GAP;let wx=cap.position.x+mx*2.2,wz=cap.position.z+mz*2.2;const dd=Math.hypot(wx-c0,wz);if(dd>32){wx=c0+(wx-c0)*32/dd;wz=wz*32/dd}walk={x:wx,z:wz};cap.rotation.y=Math.atan2(mx,mz)}const wb=mvn?Math.abs(Math.sin(q*12))*.3:0;
+{const jd=Math.min(.05,(t-lt2)/1000);tod=(tod+jd*.08)%24;if(jmp){jv-=30*jd;jh+=jv*jd;if(jh<=0){jh=0;jv=0;jmp=false}}}
+let tg,trWalk=false;
+if(travel){
+ const tr=travel,elapsed=t-tr.start,u=Math.max(0,Math.min(1,elapsed/tr.duration)),ease=x=>x*x*(3-2*x),a=tr.from*GAP,b=tr.to*GAP,bob=Math.sin(q*2)*.12;
+ const boatX=(x)=>a+(b-a)*ease(x);
+ if(elapsed<2400){const v=ease(elapsed/2400);ship.position.set(a-1.2,Math.sin(q*2)*.18-.2,49);tg=new THREE.Vector3(a+1.6,.5,1.6+v*29);trWalk=true;}
+ else if(elapsed<3800){const v=ease((elapsed-2400)/1400);ship.position.set(a-1.2,Math.sin(q*2)*.18-.2,49);tg=new THREE.Vector3(a+1.6,.5,30.6+v*19.9);trWalk=true;}
+ else if(elapsed<9200){const v=(elapsed-3800)/5400;ship.position.set(boatX(v)-1.2,Math.sin(q*2)*.22-.2,49);ship.rotation.z=Math.sin(q*1.25)*.025;tg=new THREE.Vector3(ship.position.x, .82+ship.position.y, ship.position.z+1.5);}
+ else {const v=ease((elapsed-9200)/1800);ship.position.set(b-1.2,Math.sin(q*2)*.18-.2,49);tg=new THREE.Vector3(b+1.6,.5,50.5-v*23);trWalk=true;}
+ if(elapsed>=tr.duration){tg=new THREE.Vector3(b+1.6,.5,27.5);cap.position.copy(tg);travel=null;landed=true;walk=null;document.body.classList.remove('cinematic');m.style.display='flex';rz();}else cap.position.lerp(tg,.16);
+}else{tg=landed?new THREE.Vector3(walk?walk.x:cur*GAP+1.6,.5+jy+wb+jh,walk?walk.z:1.6):new THREE.Vector3(ship.position.x,1.1+ship.position.y+jy,ship.position.z+1.5);cap.position.lerp(tg,.1);}
+if(jmp||jh>0)cap.position.y=tg.y;cap.rotation.z=ds<1?Math.sin(ds*Math.PI*6)*.3:0;
+const dt=Math.min(.05,(t-lt2)/1000);lt2=t;if(fcd>0)fcd-=dt;if(!PZ){gAI(dt,q);pbUpd(dt);if(mfire)fire();if(reloading){rt-=dt;relUpd(Math.min(1,1-rt/1.6));if(rt<=0){reloading=false;ammo=AM;ammoUpd();relUpd(0);sfx('rel2')}}}
+const cpv=cap.userData.pv,sw=(mvn||trWalk)?Math.sin(q*10):0;cpv.hl.rotation.x=sw*.8;cpv.hr.rotation.x=-sw*.8;cpv.al.rotation.x=-sw*.6;cpv.ar.rotation.x=fcd>.3?-1.3:0;cpv.bd.position.y=(mvn||trWalk)?Math.abs(sw)*.08:0;
+isl.forEach((g,k)=>{if(g){const vv=k===cur||(!landed&&Math.abs(k-cur)<=1);g.visible=vv;if(vv&&!g.userData.gr)mkGrass(g,k)}});
+const mode=mOn?CM:0,fpv=mode===1&&landed,fv=fpv?72:50;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}cap.visible=!fpv;if(nspr)nspr.visible=!fpv;fpg.visible=fpv;if(fpv){const kick=fcd>0?Math.max(0,fcd-.35)/.2:0,bob=mvn?Math.abs(Math.sin(q*10))*.02:Math.sin(q*1.6)*.004,rp=reloading?Math.sin(Math.max(0,Math.min(1,1-rt/1.6))*Math.PI):0;fpg.position.set((mvn?Math.sin(q*10)*.012:0)-rp*.1,-bob-rp*.32,kick*.12);fpg.rotation.x=kick*.12-rp*.35;fpg.rotation.z=rp*.55;fl.visible=fcd>.48}
+if(fpv){const sy=Math.sin(camYaw),cy=Math.cos(camYaw),cp=Math.cos(camPitch);cap.rotation.y=camYaw+Math.PI;cam.position.set(cap.position.x-sy*.45,cap.position.y+2.3,cap.position.z-cy*.45);cam.lookAt(cam.position.x-sy*cp*10,cam.position.y+Math.sin(camPitch)*10,cam.position.z-cy*cp*10)}
+else if(mode!==2){const D=9.5,e=Math.max(-.2,Math.min(1.1,.27-camPitch*.6)),sy=Math.sin(camYaw),cy=Math.cos(camYaw),dh=D*Math.cos(e),hh=2.6+D*Math.sin(e);cam.position.lerp(new THREE.Vector3(cap.position.x+sy*dh,cap.position.y+hh,cap.position.z+cy*dh),.15);cam.lookAt(cap.position.x-sy*3,cap.position.y+2.6,cap.position.z-cy*3)}else{const D=30,e=Math.max(.12,Math.min(1.3,.6-camPitch*.5)),sy=Math.sin(camYaw),cy=Math.cos(camYaw),dh=D*Math.cos(e),hh=D*Math.sin(e);cam.position.lerp(new THREE.Vector3(cap.position.x+sy*dh,cap.position.y+1+hh,cap.position.z+cy*dh),.12);cam.lookAt(cap.position.x,cap.position.y+1.5,cap.position.z)}if(nspr)nspr.position.set(cap.position.x,cap.position.y+4.6,cap.position.z);TG.forEach(t=>{const it=t.userData.it;it.position.y=1.2+Math.sin(q*3+t.userData.ph)*.2;it.rotation.y+=.02;t.userData.halo.scale.setScalar(1+Math.sin(q*4+t.userData.ph)*.1);t.userData.gl.scale.setScalar(9+Math.sin(q*4+t.userData.ph)*1.4)});for(let k=TG.length-1;k>=0;k--){const t=TG[k];t.getWorldPosition(pt);const gd=t.userData.gd,free=!gd||gd.dead;t.userData.halo.material=free?HM:HML;t.userData.gl.material.color.setHex(free?0xffffff:0xff7070);if(landed&&free&&Math.hypot(cap.position.x-pt.x,cap.position.z-pt.z)<3.4){TG.splice(k,1);t.parent.remove(t);missionTick()}}updSky();if(t-clkT>500){clkT=t;const hh=Math.floor(tod),mi=Math.floor((tod-hh)*60),ic=(tod>=5&&tod<7)||(tod>=17&&tod<19)?'🌅':(tod>=7&&tod<17?'☀️':'🌙'),ck=document.getElementById('clk');if(ck)ck.textContent=ic+' '+String(hh).padStart(2,'0')+':'+String(mi).padStart(2,'0')}
+{const xh=document.getElementById('xh');if(xh){const sh=CM<2&&landed&&!PZ&&mOn;if(xh.d!==sh){xh.style.display=sh?'block':'none';xh.d=sh}if(sh)xh.classList.toggle('hot',!!aimG())}}R.render(sc,cam);requestAnimationFrame(loop)};
+const rz=()=>{const W=V.clientWidth,H=V.clientHeight;if(!W||!H)return;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()};
+const GD=[],BL=[],gv=new THREE.Vector3(),hv=new THREE.Vector3(),BUG=new THREE.SphereGeometry(.22,8,6),BUM=new THREE.MeshBasicMaterial({color:0xff7a2a}),HML=new THREE.MeshBasicMaterial({color:0xff3b3b,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false});
+let lt2=performance.now();
+const hitP=()=>{HP-=.5;hudUpd(HP>0?'Ai! Um guarda te acertou.':'');fail();if(HP<=0){HP=3;GD.forEach(g=>g.chase=false);jh=0;jv=0;jmp=false;BL.forEach(b=>world.remove(b.m));BL.length=0;walk=null;cap.position.set(cur*GAP+1.6,.5,1.6);hudUpd('Você foi derrotado! Voltou para a ilha.')}};
+const aimG=()=>{const rot=camYaw+Math.PI,fx=Math.sin(rot),fz=Math.cos(rot);let best=null,ba=40;GD.forEach(g=>{if(g.dead)return;g.u.getWorldPosition(gv);const dx=gv.x-cap.position.x,dz=gv.z-cap.position.z,al=dx*fx+dz*fz,pp=Math.abs(dx*fz-dz*fx);if(al>0&&al<32&&pp<1.7&&al<ba){best=g;ba=al}});return best};
+const PB=[],PF=[],bulG=new THREE.CylinderGeometry(.05,.05,1.6,6),bulM=new THREE.MeshBasicMaterial({color:0xfff4b8,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}),UPV=new THREE.Vector3(0,1,0),DV=new THREE.Vector3();
+const spark=(x,y,z,n,hex)=>{for(let q=0;q<n;q++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLT,color:hex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.position.set(x,y,z);const s0=.4+Math.random()*.5;sp.scale.set(s0,s0,1);world.add(sp);PF.push({s:sp,vx:(Math.random()-.5)*7,vy:Math.random()*5,vz:(Math.random()-.5)*7,t:0,L:.35+Math.random()*.25,s0:s0})}};
+const mkBullet=(x,y,z,dx,dz)=>{const m=new THREE.Mesh(bulG,bulM);DV.set(dx,0,dz).normalize();m.quaternion.setFromUnitVectors(UPV,DV);m.position.set(x,y,z);world.add(m);const g=new THREE.Sprite(new THREE.SpriteMaterial({map:GLT,color:0xffe9a0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));g.scale.set(1.7,1.7,1);g.position.set(x,y,z);world.add(g);PB.push({m:m,g:g,x:x,y:y,z:z,vx:dx*75,vz:dz*75,t:0})};
+const pbUpd=dt=>{
+for(let k=PB.length-1;k>=0;k--){const b=PB[k];b.t+=dt;const nx=b.x+b.vx*dt,nz=b.z+b.vz*dt;let hit=null,hs=0;
+for(const g of GD){if(g.dead)continue;g.u.getWorldPosition(hv);hv.y+=1.45;const sx=nx-b.x,sz=nz-b.z,l2=sx*sx+sz*sz||1,tt=Math.max(0,Math.min(1,((hv.x-b.x)*sx+(hv.z-b.z)*sz)/l2)),dh=Math.hypot(hv.x-(b.x+sx*tt),hv.z-(b.z+sz*tt));if(dh<.5&&Math.abs(hv.y-b.y)<.7){hit=g;hs=1;break}}if(!hit)for(const g of GD){if(g.dead)continue;g.u.getWorldPosition(gv);const sx=nx-b.x,sz=nz-b.z,l2=sx*sx+sz*sz||1,tt=Math.max(0,Math.min(1,((gv.x-b.x)*sx+(gv.z-b.z)*sz)/l2)),d=Math.hypot(gv.x-(b.x+sx*tt),gv.z-(b.z+sz*tt));if(d<1.3){hit=g;break}}
+b.x=nx;b.z=nz;b.m.position.set(b.x,b.y,b.z);b.g.position.set(b.x,b.y,b.z);
+if(hit){if(hs){hit.hp=0;toast('🎯 Tiro na cabeça!',1000)}else hit.hp--;hit.chase=true;spark(b.x,b.y,b.z,9,0xffd070);sfx('hit');if(hit.hp<=0){hit.dead=1;hit.dt=0;toast('💀 Guarda derrotado!',1400)}world.remove(b.m);world.remove(b.g);b.g.material.dispose();PB.splice(k,1);continue}
+if(b.t>.9){world.remove(b.m);world.remove(b.g);b.g.material.dispose();PB.splice(k,1)}}
+for(let k=PF.length-1;k>=0;k--){const p=PF[k];p.t+=dt;p.vy-=14*dt;p.s.position.x+=p.vx*dt;p.s.position.y=Math.max(.2,p.s.position.y+p.vy*dt);p.s.position.z+=p.vz*dt;const f=1-p.t/p.L;p.s.material.opacity=Math.max(0,f);p.s.scale.setScalar(p.s0*Math.max(.1,f));if(p.t>=p.L){world.remove(p.s);p.s.material.dispose();PF.splice(k,1)}}};
+const fire=()=>{if(PZ||!landed||reloading||fcd>0)return;if(ammo<=0){reloadF();return}
+fcd=.55;ammo--;ammoUpd();sfx('shot');const ox=cap.position.x,oz=cap.position.z;let dx,dz,best=null;
+if(1){cap.rotation.y=camYaw+Math.PI;best=aimG();dx=Math.sin(cap.rotation.y);dz=Math.cos(cap.rotation.y)}else{let bd2=26;GD.forEach(g=>{if(g.dead)return;g.u.getWorldPosition(gv);const d=Math.hypot(gv.x-ox,gv.z-oz);if(d<bd2){best=g;bd2=d}});dx=Math.sin(cap.rotation.y);dz=Math.cos(cap.rotation.y)}
+let sx,sy,sz;if(CM===1&&mOn){const a1=Math.sin(camYaw),c1=Math.cos(camYaw);sx=cam.position.x-a1*1.3+c1*.16;sy=1.5;sz=cam.position.z-c1*1.3-a1*.16}else{sx=ox+dx*1.4;sy=1.5;sz=oz+dz*1.4}
+if(best){best.u.getWorldPosition(gv);const ax=gv.x-sx,az=gv.z-sz,l=Math.hypot(ax,az)||1;dx=ax/l;dz=az/l;if(CM===2)cap.rotation.y=Math.atan2(dx,dz)}
+mkBullet(sx,sy,sz,dx,dz);spark(sx+dx*.7,sy,sz+dz*.7,5,0xffe08a);if(ammo<=0)setTimeout(()=>reloadF(),380)};
+fireF=fire;jumpF=()=>{if(PZ||!landed||jmp)return;jmp=true;jv=10.5;sfx('jump')};
+reloadF=()=>{if(PZ||reloading||ammo>=AM||!landed)return;reloading=true;rt=1.6;sfx('rel');toast('🔄 Recarregando…',1500)};
+const gw=new THREE.Vector3();
+const bull=(dx,dz,d)=>{const b=new THREE.Mesh(BUG,BUM);b.position.set(gv.x,1.9,gv.z);world.add(b);BL.push({m:b,vx:dx/d*12,vz:dz/d*12,t:0})};
+const gAI=(dt,q)=>{GD.forEach(g=>{if(g.dead){g.dt+=dt;g.u.rotation.x=Math.min(1.5,g.dt*4);if(g.dt>3&&g.u.parent)g.u.parent.remove(g.u);return}
+g.u.getWorldPosition(gv);const dx=cap.position.x-gv.x,dz=cap.position.z-gv.z,d=Math.hypot(dx,dz)||1;
+if(landed&&!g.chase&&g.orb){g.orb.getWorldPosition(gw);if(Math.hypot(cap.position.x-gw.x,cap.position.z-gw.z)<4.5){g.chase=true;hudUpd('⚠️ O guarda te viu!')}}
+if(!landed)g.chase=false;
+if(g.chase){g.u.rotation.y=Math.atan2(dx,dz);g.cd-=dt;g.mc-=dt;
+if(d>2.2){const sp=6.5*dt;g.u.position.x+=dx/d*sp;g.u.position.z+=dz/d*sp;const rr=Math.hypot(g.u.position.x,g.u.position.z);if(rr>33){g.u.position.x*=33/rr;g.u.position.z*=33/rr}}
+else if(g.mc<=0&&jh<1.2){g.mc=1.1;hitP()}
+if(d<11&&d>3&&g.cd<=0){g.cd=2.2;bull(dx,dz,d)}
+const sw=Math.sin(q*14+g.ph)*.9;g.pv.hl.rotation.x=sw;g.pv.hr.rotation.x=-sw;g.pv.ar.rotation.x=-1.3;g.pv.al.rotation.x=-sw*.6;g.pv.bd.position.y=Math.abs(sw)*.06}
+else{g.pv.bd.position.y=0;
+if(landed&&d<11){g.cd-=dt;g.u.rotation.y=Math.atan2(dx,dz);g.pv.ar.rotation.x=-1.3;g.pv.al.rotation.x=-.4;if(g.cd<=0){g.cd=3;bull(dx,dz,d)}}
+else{g.pv.ar.rotation.x=0;g.pv.al.rotation.x=0;const px=g.hx+Math.cos(q*.6+g.ph)*1.4,pz=g.hz+Math.sin(q*.6+g.ph)*1.4,k2=Math.min(1,dt*4),ex=(px-g.u.position.x)*k2,ez=(pz-g.u.position.z)*k2;g.u.position.x+=ex;g.u.position.z+=ez;if(Math.abs(ex)+Math.abs(ez)>1e-4)g.u.rotation.y=Math.atan2(ex,ez);const sw=Math.sin(q*6+g.ph)*.5;g.pv.hl.rotation.x=sw;g.pv.hr.rotation.x=-sw}}});
+for(let k=BL.length-1;k>=0;k--){const b=BL[k];b.m.position.x+=b.vx*dt;b.m.position.z+=b.vz*dt;b.t+=dt;const hit=landed&&jh<1.3&&Math.hypot(b.m.position.x-cap.position.x,b.m.position.z-cap.position.z)<1.6;if(hit||b.t>3){world.remove(b.m);BL.splice(k,1);if(hit)hitP()}}};
+spawnG=k=>{GD.forEach(g=>g.u.parent&&g.u.parent.remove(g.u));GD.length=0;BL.forEach(b=>world.remove(b.m));BL.length=0;const G=isl[k];if(!G)return;TG.forEach(t=>{const hx=t.position.x+2.2,hz=t.position.z+1,u=who(G,hx,hz,'gu'),g={u:u,pv:u.userData.pv,hx:hx,hz:hz,ph:Math.random()*6,hp:3,cd:1+Math.random(),dead:0,dt:0,orb:t,mc:0,chase:false};t.userData.gd=g;GD.push(g)})};
+const rc=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),-.5),pt=new THREE.Vector3(),v2=new THREE.Vector2();
+const tapF=e=>{if(!landed)return;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(v2,cam);const h2=rc.intersectObjects(TG);if(h2.length){let o=h2[0].object;while(o.parent&&!TG.includes(o))o=o.parent;wT=o;const w2=wT.getWorldPosition(pt);walk={x:w2.x,z:w2.z};return}wT=null;if(rc.ray.intersectPlane(pl,pt)&&Math.hypot(pt.x-cur*GAP,pt.z)<32)walk={x:pt.x,z:pt.z}};
+let dg=null;R.domElement.addEventListener('pointerdown',e=>{try{R.domElement.setPointerCapture(e.pointerId)}catch(_){}dg={x:e.clientX,y:e.clientY,l:e.clientX,ly:e.clientY,m:false,id:e.pointerId}});
+R.domElement.addEventListener('pointermove',e=>{if(document.pointerLockElement===R.domElement){camYaw-=(e.movementX||0)*.006*cf.sn;camPitch=Math.max(-.8,Math.min(.8,camPitch-(e.movementY||0)*.005*cf.sn));return}if(!dg||e.pointerId!==dg.id)return;if(Math.abs(e.clientX-dg.x)+Math.abs(e.clientY-dg.y)>8)dg.m=true;if(dg.m){camYaw-=(e.clientX-dg.l)*.008*cf.sn;camPitch=Math.max(-.8,Math.min(.8,camPitch-(e.clientY-dg.ly)*.007*cf.sn))}dg.l=e.clientX;dg.ly=e.clientY});
+const dEnd=e=>{if(dg&&e.pointerId===dg.id){dg=null}};
+R.domElement.addEventListener('pointerup',dEnd);R.domElement.addEventListener('pointercancel',dEnd);R.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0&&document.pointerLockElement===R.domElement)mfire=true});R.domElement.addEventListener('pointerup',e=>{if(e.button===0)mfire=false});document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==R.domElement)mfire=false});R.domElement.addEventListener('pointercancel',()=>{mfire=false});R.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('resize',rz);rz();loop();
+}catch(e){V.innerHTML='<p>Os gráficos 3D não carregaram neste aparelho, mas o quiz funciona normalmente.</p>'}
+
+let AC=null,MG=null,MT=null;
+function music(){try{
+if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.connect(AC.destination);
+const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),nd=nb.getChannelData(0);for(let k=0;k<nd.length;k++)nd[k]=Math.random()*2-1;
+const ns=AC.createBufferSource(),lp=AC.createBiquadFilter(),ng=AC.createGain();ns.buffer=nb;ns.loop=true;lp.type='lowpass';lp.frequency.value=420;ng.gain.value=.05;ns.connect(lp);lp.connect(ng);ng.connect(MG);ns.start()}
+AC.resume();MG.gain.value=cf.m?cf.v/100*.6:0;
+if(MT||!cf.m)return;
+const M=[[440,2],[523,1],[659,2],[587,1],[523,2],[440,1],[392,2],[440,1],[349,2],[392,1],[440,2],[523,1],[587,3],[523,1],[440,4]],B=[[110,13],[82.4,13]],D=.4,L=26*D;
+const tone=(f,t,d,y,v)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=y;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.04);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g);g.connect(MG);o.start(t);o.stop(t+d+.05)};
+const sch=t0=>{let t=t0;M.forEach(([f,n])=>{tone(f,t,n*D*.9,'triangle',.25);t+=n*D});t=t0;B.forEach(([f,n])=>{tone(f,t,n*D,'sine',.14);t+=n*D})};
+let t0=AC.currentTime+.2;sch(t0);MT=setInterval(()=>{t0+=L;sch(t0)},L*1000-400)}catch(e){}}
+const FB_CFG={apiKey:"AIzaSyB8vtSnd8fmwLdi3u-BJZhWIObd45EZHSs",authDomain:"rumo-a-colonias-6b769.firebaseapp.com",projectId:"rumo-a-colonias-6b769",storageBucket:"rumo-a-colonias-6b769.firebasestorage.app",messagingSenderId:"431180963331",appId:"1:431180963331:web:ea38054c0fd2586c863836"};
+const DB_MSG={'permission-denied':'o Firestore recusou a gravação. Confira se as regras publicadas são as que você colou.','unauthenticated':'o Firestore recusou o acesso. Confira as regras publicadas.','unavailable':'sem conexão com o Firestore no momento. Verifique a internet e tente de novo.','resource-exhausted':'muitas operações seguidas. Aguarde alguns segundos.','deadline-exceeded':'o Firestore demorou para responder. Tente de novo.','failed-precondition':'o Firestore precisa de configuração adicional.'};
+const dbErrText=e=>{if(e&&e.code&&DB_MSG[e.code])return DB_MSG[e.code];return e&&e.message?e.message:String(e)};
+let fsDb=null;
+// Firebase: conecta ao banco compartilhado. Se o SDK não carregar, avisa explicitamente.
+function rankDb(){
+  if(fsDb)return fsDb;
+  if(!window.firebase||typeof firebase.firestore!=='function')throw new Error('o Firebase não carregou. Verifique sua conexão com a internet e recarregue a página.');
+  if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
+  fsDb=firebase.firestore();
+  return fsDb;
+}
+// Identificador anônimo deste navegador (só identifica o registro; não guarda ranking)
+function playerId(){
+  try{let id=localStorage.getItem('rotaPid');
+    if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem('rotaPid',id)}
+    return id}catch(e){return null}
+}
+// Ordenação: mais estrelas primeiro; em empate, menor tempo.
+const rankCmp=(a,b)=>((Number(b.p)||0)-(Number(a.p)||0))||((Number(a.t)||Infinity)-(Number(b.t)||Infinity));
+async function rankSave(){
+  const d=s.filter(x=>x>0).length,p=s.reduce((a,b)=>a+(b||0),0),ms=Math.round(tNow());
+  const rec={n:(nk||'Capitão').slice(0,14),p:p,d:d,t:ms,at:Date.now()};
+  try{
+    const pid=playerId();
+    if(!pid)throw new Error('o navegador bloqueou o armazenamento do site. Libere o armazenamento para salvar seu registro.');
+    const ref=rankDb().collection('ranking').doc(pid);
+    const o=await ref.get();
+    const old=o.exists?o.data():null;
+    // mantém o melhor resultado deste jogador
+    if(!old||rankCmp(rec,old)<0)await ref.set(rec);
+    rankMsg('');
+  }catch(e){
+    const why=dbErrText(e);
+    console.error('Ranking: falha ao salvar',e);
+    rankMsg('⚠️ Seu registro NÃO foi salvo no ranking: '+why);
+    toast('⚠️ Ranking não salvo: '+why,6000);
+  }
+}
+async function rankShow(){el('mm').hidden=true;el('rk').hidden=false;const l=el('rl');l.style.color='';l.textContent='Carregando ranking…';
+  try{
+    const q=await rankDb().collection('ranking').limit(500).get();
+    const rows=q.docs.map(x=>x.data()).filter(r=>r&&typeof r==='object');
+    rows.sort(rankCmp);
+    const top=rows.slice(0,10);
+    l.textContent='';
+    if(!top.length){l.textContent='Ainda não há registros no ranking. Complete uma missão para aparecer aqui!';return}
+    top.forEach((r,k)=>{const dv=document.createElement('div');dv.textContent=(['🥇','🥈','🥉'][k]||(k+1)+'.')+' '+String(r.n||'?');const b=document.createElement('b');b.style.fontSize='.82em';b.textContent=' ⭐'+(Number(r.p)||0)+' · ⏱ '+fmt(Number(r.t)||0)+' · '+(Number(r.d)||0)+'/'+N+' missões';dv.appendChild(b);l.appendChild(dv)});
+  }catch(e){
+    console.error('Ranking: falha ao carregar',e);
+    rankMsg('⚠️ Ranking indisponível: '+dbErrText(e));
+  }
+}
+function mkControls(){const v=document.getElementById('view');
+const jb=document.createElement('div');jb.id='jy';const jk=document.createElement('div');jk.id='jk';jb.appendChild(jk);v.appendChild(jb);
+let jid=null;const jm=e=>{const r=jb.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R0=r.width*.36;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),k=d>R0?R0/d:1;dx*=k;dy*=k;jk.style.transform='translate('+dx+'px,'+dy+'px)';mv={x:dx/R0,z:dy/R0}};
+jb.addEventListener('pointerdown',e=>{jid=e.pointerId;jb.setPointerCapture(e.pointerId);jm(e)});
+jb.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e)});
+const je=()=>{jid=null;jk.style.transform='';mv={x:0,z:0}};jb.addEventListener('pointerup',je);jb.addEventListener('pointercancel',je);
+
+const KM={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]};
+const HK=new Set();const kmv=()=>{let x=0,z=0;HK.forEach(c=>{const k=KM[c];if(k){x+=k[0];z+=k[1]}});mv={x:Math.max(-1,Math.min(1,x)),z:Math.max(-1,Math.min(1,z))}};const toggleLock=()=>{const cv=document.querySelector('canvas');if(!cv)return;if(document.pointerLockElement===cv){document.exitPointerLock();return}if(started&&!PZ)try{cv.requestPointerLock()}catch(_){}};addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.code==='ShiftLeft'||e.code==='ShiftRight'){if(!e.repeat)toggleLock();return}if(KM[e.code]){HK.add(e.code);kmv();e.preventDefault()}});addEventListener('keyup',e=>{if(HK.delete(e.code))kmv()});addEventListener('blur',()=>{HK.clear();mv={x:0,z:0}});}
+function ammoUpd(){const am=document.getElementById('ammo');if(am){am.textContent='🔫 '+ammo+'/'+AM;am.classList.toggle('low',ammo<=2)}}
+function relUpd(p){const b=document.getElementById('rel');if(b)b.style.background=(p>0&&p<1)?'conic-gradient(#f2b705 '+Math.round(p*360)+'deg,rgba(246,231,191,.92) 0)':'rgba(246,231,191,.92)'}
+function toast(t,ms){const e=document.getElementById('toast');if(!e)return;e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>{e.style.display='none'},ms||1500)}
+function viewMission(){const mi=mcn<mt;m.style.display=mi?'none':'flex';const ms=document.getElementById('ms');if(ms){ms.style.display=(mi&&bf)?'block':'none';ms.innerHTML='🎯 '+MS[i][0]+' · <b>'+mcn+'/'+mt+'</b>'}}
+function enterFS(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
+function gmOpen(on){gmOn=!!on;if(on&&document.pointerLockElement)document.exitPointerLock();const g=document.getElementById('gm');if(g)g.style.display=on?'flex':'none';if(on)gmTab('mis')}
+function gmTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const tb=document.getElementById('tb');if(!tb)return;
+if(t==='mis')tb.innerHTML='<h3>🎯 Missão atual</h3>'+((bf&&i<N)?'<p><b>'+MS[i][0]+'</b> — '+mcn+'/'+mt+'</p><p>Ande com WASD (ou joystick), atire com o botão direito (ou 🔫) nos guardas e pegue as orbs douradas. Depois responda ao quiz.</p>':'<p>Nenhuma missão em andamento. Continue a viagem.</p>')+'<h3>🗺️ Ilhas da viagem</h3><ul>'+S.map((x,k)=>'<li class="ml'+(k===i?' cur':'')+'">'+(s[k]>0?'✅ ':k===i?'▶ ':'⬜ ')+x.y+' · '+x.t+'</li>').join('')+'</ul>';
+else if(t==='reg')tb.innerHTML='<h3>📜 Regras</h3><ul>'+RT.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+else if(t==='his')tb.innerHTML='<h3>📖 História</h3>'+S.map(x=>'<h3>'+x.y+' · '+x.t+'</h3><p>'+x.x+'</p>').join('');
+else if(t==='ctl')tb.innerHTML='<h3>🎮 Controles</h3><ul><li><kbd>W A S D</kbd> ou joystick: andar</li><li><kbd>Espaço</kbd> ou ⬆️: pular</li><li><kbd>Botão direito</kbd> ou 🔫: atirar (segure para disparar sem parar)</li><li><kbd>R</kbd> ou 🔄: recarregar</li><li>Arrastar na cena: girar a visão</li><li>🎥: trocar a câmera (3ª pessoa, 1ª pessoa, visão aérea)</li><li><kbd>Esc</kbd> ou ☰: abrir este menu</li></ul>';
+else if(t==='rk'){tb.innerHTML='';const rl=document.getElementById('rl');if(rl)tb.appendChild(rl);rankShow()}
+else if(t==='cf'){tb.innerHTML='<h3>⚙️ Configurações</h3><p><label><input type="checkbox" id="gmus"'+(cf.m?' checked':'')+'> Música de fundo</label></p><p>Volume da música<br><input type="range" id="gvol" min="0" max="100" value="'+cf.v+'" style="width:100%"></p><p>Sensibilidade da visão<br><input type="range" id="gsn" min="0.3" max="2.5" step="0.1" value="'+cf.sn+'" style="width:100%"></p><p>FPS máximo: <b id="gfpsv">'+cf.fps+'</b> (0 = sem limite)<br><input type="range" id="gfps" min="0" max="240" step="1" value="'+cf.fps+'" style="width:100%"></p>';document.getElementById('gmus').onchange=e=>{cf.m=e.target.checked?1:0;sv();music()};document.getElementById('gvol').oninput=e=>{cf.v=+e.target.value;sv();music()};document.getElementById('gsn').oninput=e=>{cf.sn=+e.target.value;sv()};document.getElementById('gfps').oninput=e=>{cf.fps=+e.target.value;FPSCAP=cf.fps;document.getElementById('gfpsv').textContent=cf.fps;sv()}}}
+function mkExtra(){const v=document.getElementById('view');
+const ms=document.createElement('div');ms.id='ms';ms.style.display='none';ms.addEventListener('click',()=>gmOpen(true));v.appendChild(ms);
+const am=document.createElement('div');am.id='ammo';v.appendChild(am);ammoUpd();
+const rb=document.createElement('button');rb.id='rel';rb.textContent='🔄';rb.title='Recarregar (R)';rb.addEventListener('pointerdown',e=>{e.preventDefault();reloadF()});v.appendChild(rb);
+const tt=document.createElement('div');tt.id='toast';v.appendChild(tt);
+const tr=document.createElement('div');tr.id='tr';tr.innerHTML='<button id="fsb" title="Tela cheia">⛶</button><button id="gmb" title="Menu do jogo">☰</button>';v.appendChild(tr);
+tr.querySelector('#fsb').addEventListener('click',enterFS);tr.querySelector('#gmb').addEventListener('click',()=>gmOpen(true));
+const vg=document.createElement('div');vg.id='vg';v.appendChild(vg);
+document.getElementById('gcl').addEventListener('click',()=>gmOpen(false));
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)gmTab(b.dataset.t)});
+document.getElementById('gm').addEventListener('click',e=>{if(e.target.id==='gm')gmOpen(false)});
+addEventListener('keydown',e=>{if(e.code==='Escape'&&started)gmOpen(!gmOn)});}
+function mkFire(){const v=document.getElementById('view');const hb=document.createElement('div');hb.id='hud';v.appendChild(hb);const fbt=document.createElement('button');fbt.id='fire';fbt.textContent='🔫';fbt.addEventListener('pointerdown',e=>{e.preventDefault();fireF()});v.appendChild(fbt);const ckd=document.createElement('div');ckd.id='clk';v.appendChild(ckd);const jbt=document.createElement('button');jbt.id='jmp';jbt.textContent='⬆️';jbt.title='Pular';jbt.addEventListener('pointerdown',e=>{e.preventDefault();jumpF()});v.appendChild(jbt);const cmb=document.createElement('button');cmb.id='cmb';cmb.textContent='🎥';cmb.title='Alternar câmera';cmb.addEventListener('pointerdown',e=>{e.preventDefault();CM=(CM+1)%3;cmb.textContent=['🎥','👁️','🗺️'][CM]});v.appendChild(cmb);const xh=document.createElement('div');xh.id='xh';xh.innerHTML='<i></i><i></i><i></i><i></i><b></b>';v.appendChild(xh);addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();jumpF()}else if(e.code==='KeyR'){reloadF()}else if(e.code==='KeyZ'){jumpF()}});hudUpd('')}
+function hudUpd(m){const hb=document.getElementById('hud');if(hb)hb.textContent='❤️'.repeat(Math.max(0,Math.floor(HP)))+(HP>0&&HP%1?'🖤':'')+(m?'  '+m:'')}
+const fmt=ms=>{const t=Math.floor(ms/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+const tNow=()=>tm+(tRun?performance.now()-tRun:0);
+function tStart(){if(!tRun)tRun=performance.now()}
+function tStop(){if(tRun){tm+=performance.now()-tRun;tRun=0;save()}}
+setInterval(()=>{const e=document.getElementById('tk');if(e)e.textContent='⏱ '+fmt(tNow())},250);
+function save(){try{localStorage.setItem('rotaColonial14',JSON.stringify({i:i,s:s,e:errs,t:tm}))}catch(e){}}
+function shuffle(a){for(let k=a.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[a[k],a[r]]=[a[r],a[k]]}return a}
+function bar(){tp.innerHTML='<b>⭐ '+s.reduce((a,b)=>a+(b||0),0)+'/'+N*3+'</b><span id="tk">⏱ '+fmt(tNow())+'</span><button class="sm" id="rs">↺</button>'}
+function fb(t,c){const f=document.getElementById('f');if(f){f.textContent=t;f.className=c||''}}
+function lock(){document.querySelectorAll('#o .op').forEach(b=>b.disabled=true)}
+function win(){tStop();s[i]=Math.max(s[i]||0,Math.max(1,3-w-(h?1:0)));save();lock();cheer();fb('✅ '+cd.f,'ok');const n=document.getElementById('nx');n.hidden=false;n.textContent=i===N-1?'Ver resultado 🏆':'Próxima parada ➜';bar();rankSave()}
+function pick(b){const d=cd,j=+b.dataset.j;
+if(d.ord){if(items[j]===d.ord[p]){b.disabled=true;b.classList.add('ok');b.textContent=(++p)+'. '+items[j];p===d.ord.length?win():fb('Isso! Continue…','ok')}
+else{w++;fail();b.classList.add('no');wrongAnswer()}}
+else if(j===d.a){b.classList.add('ok');win()}
+else{w++;fail();b.classList.add('no');errs[i]=1;wrongAnswer()}}
+function hint(){const d=cd;if(h||d.ord)return;h=true;document.getElementById('hi').disabled=true;const c=[...document.querySelectorAll('#o .op')].filter((b,k)=>k!==d.a&&!b.disabled);if(c.length){const r=c[Math.floor(Math.random()*c.length)];r.disabled=true;r.classList.add('dim')}fb('💡 Uma alternativa errada foi removida. Esta parada vale uma estrela a menos.','')}
+function speak(){try{const d=cd,t=d.o?d.o.map((x,k)=>'Opção '+(k+1)+': '+x).join('. '):items.join('. ');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(d.x.replace(/<[^>]+>/g,'')+' '+d.q+' '+t);u.lang='pt-BR';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function intro(){bar();m.style.display='flex';document.getElementById('nm').textContent=C[0].n;m.innerHTML='<div class="card"><div class="emo">⛵</div><h2>Bem-vindo, capitão!</h2><p>Você sai da Inglaterra e navega pelo Atlântico até a América, para entender como nasceram as Treze Colônias.</p><p>Em cada ilha, use o joystick para andar e o botão 🔫 para derrotar os guardas que protegem as orbs. Depois, pegue os objetos da missão e responda à pergunta. Se errar, o navio <b>volta para a ilha anterior</b> para você revisar. Não existe game over!</p><p>🎥 O botão no canto da cena troca a câmera: 3ª pessoa 🎥, 1ª pessoa 👁️ ou visão aérea 🗺️. Arraste na cena para girar a visão e mire com a retícula no centro: ela fica vermelha quando há um guarda na mira.</p><p>⏱ O cronômetro conta só o tempo das missões (não a leitura). No ranking, quem completa mais missões no menor tempo fica no topo! ☀️🌙 O tempo também passa no jogo: dia e noite.</p><p>📜 Antes de cada missão você lê a história daquela época e as regras da fase. As respostas do quiz estão sempre na história, em amarelo.</p><p>⚠️ Cuidado: se você chegar perto de uma orb protegida (ou atirar num guarda), ele sai correndo atrás de você para te atacar! Use o botão ⬆️ para pular tiros e fugir.</p><p>💡 <b>Dica</b> remove uma alternativa errada. 🔊 <b>Ouvir</b> lê a pergunta em voz alta.</p><button class="pri stick" id="go">Zarpar ⛵</button></div>'}
+function brief(){tStop();bar();m.style.display='flex';cd=(errs[i]||rv)&&(playerQuestions[i]||QA[i])?Object.assign({},S[i],playerQuestions[i]||QA[i]):S[i];const d=cd;mt=MS[i][1];if((cur!==i||!landed)&&!travel)setStop(i);spawnT(-1,0);spawnG(-1);document.getElementById('nm').textContent=C[i].n;
+m.innerHTML='<div class="card"><span class="chip">'+d.y+' · '+C[i].n+' · '+(i+1)+'/'+N+'</span><div class="emo">'+d.e+'</div><h2>'+d.t+'</h2><div class="story"><b>📖 A história</b><p>'+d.x+'</p></div><p class="who">👥 '+WHO2[i]+'</p><div class="mis">📜 <b>Regras desta missão</b><ul>'+rules(i)+'</ul></div><div class="row"><button class="sm" id="sp">🔊 Ouvir história</button></div><button class="pri stick" id="st">▶ Começar missão</button></div>';m.scrollTop=0}
+function show(){bar();
+if(i>=N){tStop();setStop(N-1);const t=s.reduce((a,b)=>a+(b||0),0);m.innerHTML='<div class="card"><div class="emo">🏆</div><h2>Você chegou às Treze Colônias!</h2><p>Sua pontuação: <b>'+t+' de '+N*3+'</b> estrelas.</p><p>⏱ Tempo total nas missões: <b>'+fmt(tm)+'</b></p><div class="q">O que você aprendeu</div><ul class="learn">'+LEARN.map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="q">Linha do tempo da viagem</div><ul class="learn">'+S.filter(x=>!x.ord).map(x=>'<li><b>'+x.y+'</b> — '+x.t+'</li>').join('')+'</ul><button class="pri" id="again">Jogar de novo ↺</button></div>';cheer();return}
+if(!bf){brief();return}
+cd=(errs[i]||rv)&&(playerQuestions[i]||QA[i])?Object.assign({},S[i],playerQuestions[i]||QA[i]):S[i];const d=cd;HP=3;hudUpd('');w=0;h=false;p=0;mcn=0;mt=MS[i][1];items=d.o||shuffle(d.ord.slice());if((cur!==i||!landed)&&!travel)setStop(i);if(!spawnT(i,mt))mcn=mt;else spawnG(i);document.getElementById('nm').textContent=C[i].n;
+m.innerHTML='<div class="card"><span class="chip">'+d.y+' · '+C[i].n+' · '+(i+1)+'/'+N+'</span><div class="emo">'+d.e+'</div><h2>'+d.t+'</h2><details id="hx"'+(mcn>=mt?' open':'')+'><summary>📖 Reler a história</summary><p>'+d.x+'</p></details><div class="mis">🎯 Missão: <b>'+MS[i][0]+'</b> <span id="mc">'+mcn+'/'+mt+'</span><br><small>Derrote os guardas com o 🔫 e pegue as orbs douradas. Cuidado: eles perseguem quem chega perto das orbs!</small></div><div id="qz"'+(mcn>=mt?'':' hidden')+'><p class="tip">💡 A resposta está na história: procure os trechos destacados em amarelo.</p><div class="q">'+d.q+'</div><div class="row"><button class="sm" id="sp">🔊 Ouvir</button>'+(d.ord?'':'<button class="sm" id="hi">💡 Dica</button>')+'</div><div id="o">'+items.map((t,j)=>'<button class="op" data-j="'+j+'">'+t+'</button>').join('')+'</div><p id="f" aria-live="polite"></p><button class="pri stick" id="nx" hidden>Próxima parada ➜</button><button class="pri stick" id="bk" hidden>⛵ Voltar para a ilha anterior</button></div></div>';m.scrollTop=0;viewMission()}
+m.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+if(b.classList.contains('op')){if(!b.disabled)pick(b)}
+else if(b.id==='sp')speak();
+else if(b.id==='hi')hint();
+else if(b.id==='st'){bf=true;mOn=true;CM=1;const cbt=document.getElementById('cmb');if(cbt)cbt.textContent='👁️';tStart();show();hudUpd('Shift: trava/destrava o mouse')}
+else if(b.id==='nx'){i++;rv=0;bf=false;save();show()}
+else if(b.id==='bk'&&i>0){i--;rv=1;bf=false;save();show()}
+else if(b.id==='go')show();
+else if(b.id==='again'){i=0;s=[];errs=[];bf=false;tm=0;tRun=0;try{localStorage.removeItem('rotaPerguntas_'+(nk||'visitante'))}catch(e){}loadPlayerQuestions();save();show()}};
+tp.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){i=0;s=[];errs=[];bf=false;tm=0;tRun=0;save();show()}else{b.dataset.c=1;b.textContent='Confirmar?';setTimeout(bar,2500)}};
+let cf={m:1,v:60,b:0,sn:1,fps:(typeof matchMedia==='function'&&matchMedia('(pointer:fine)').matches)?0:30,fpsv:2};try{Object.assign(cf,JSON.parse(localStorage.getItem('rotaCfg')))}catch(e){}if(cf.fpsv!==2){cf.fps=(typeof matchMedia==='function'&&matchMedia('(pointer:fine)').matches)?0:30;cf.fpsv=2}FPSCAP=cf.fps;
+const sv=()=>{try{localStorage.setItem('rotaCfg',JSON.stringify(cf))}catch(e){}},el=id=>document.getElementById(id);
+el('nick').value=nk;el('mus').checked=!!cf.m;el('vol').value=cf.v;el('big').checked=!!cf.b;document.body.classList.toggle('big',!!cf.b);
+el('mus').onchange=e=>{cf.m=e.target.checked?1:0;sv();music()};
+el('vol').oninput=e=>{cf.v=+e.target.value;sv();music()};
+el('big').onchange=e=>{cf.b=e.target.checked?1:0;sv();document.body.classList.toggle('big',!!cf.b)};
+el('play').onclick=()=>{const v=el('nick').value.trim();if(!v){el('nick').placeholder='Crie seu nick primeiro!';el('nick').focus();return}nk=v.slice(0,14);try{localStorage.setItem('rotaNick',nk)}catch(e){}setNick(nk);loadPlayerQuestions();started=true;el('menu').style.display='none';enterFS();music()};
+el('opt').onclick=()=>{el('mm').hidden=true;el('cfg').hidden=false};
+el('back').onclick=()=>{el('cfg').hidden=true;el('mm').hidden=false};el('fps').value=cf.fps;el('fpsv').textContent=cf.fps;el('fps').oninput=e=>{cf.fps=+e.target.value;FPSCAP=cf.fps;el('fpsv').textContent=cf.fps;sv()};
+el('rankb').onclick=rankShow;el('rkb').onclick=()=>{el('rk').hidden=true;el('mm').hidden=false};
+if(nk)loadPlayerQuestions();mkControls();mkFire();mkExtra();document.getElementById('tr').appendChild(document.getElementById('cmb'));setStop(Math.min(i,N-1),1);
+if(i===0&&!s.length)intro();else show();
+</script>
+</body>
+</html>
